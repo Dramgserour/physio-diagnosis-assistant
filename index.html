@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Physio Diagnosis Assistant by Dr Amgad</title>
+<meta name="description" content="Physio Diagnosis Assistant by Dr Amgad: no-save physiotherapy assessment decision support with guided screening, ranked differentials and referral guidance." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#F6F7F7; --surface:#FFFFFF; --surface2:#EEF4F3; --text:#111827; --dim:#5B6B7C;
+  --border:#DCE5E3; --accent:#0F766E; --on-accent:#FFFFFF; --accent-strong:#0B5E57;
+  --accent-soft:#E6F4F1; --danger:#B91C1C; --danger-bg:#FEF2F2; --danger-border:#FECACA;
+  --amber:#92400E; --amber-bg:#FFFBEB; --amber-border:#FDE68A; --amber-solid:#B45309;
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0B1211; --surface:#141E1D; --surface2:#1A2726; --text:#F1F5F4; --dim:#9DB0AC;
+    --border:#263633; --accent:#2DD4BF; --on-accent:#042F2E; --accent-strong:#5EEAD4;
+    --accent-soft:#12312C; --danger:#FCA5A5; --danger-bg:#2A1414; --danger-border:#5B2323;
+    --amber:#FCD34D; --amber-bg:#2A2110; --amber-border:#5B4A1E; --amber-solid:#D97706;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,summary,input:not([type="checkbox"]):not([type="radio"]){min-height:40px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+a{color:var(--accent-strong)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 0 8px;flex-wrap:wrap}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.topbar .ttl{flex:1;min-width:180px}
+.topbar .ttl b{display:block;line-height:1.2}
+.topbar .ttl span{font-size:13px;color:var(--dim)}
+nav.main{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 12px}
+nav.main button{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:500;font-size:14px}
+nav.main button[aria-current="page"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);padding:10px 20px;border-radius:999px;font-weight:600;font-size:15px}
+.btn.secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn.dark{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+main{padding:18px 0 48px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px}
+.notice{border-radius:16px;padding:14px 16px;font-size:14px;border:1px solid var(--amber-border);background:var(--amber-bg);color:var(--text)}
+.notice b{color:var(--amber)}
+.notice ul{margin:6px 0 0;padding-left:18px}
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:860px){.grid2{grid-template-columns:1fr 320px}.grid2r{grid-template-columns:340px 1fr}}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps button{flex:1;height:10px;min-height:10px;border:none;border-radius:999px;background:var(--border);padding:0}
+.steps button.done{background:var(--accent)}
+.step-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+h1{font-size:24px;line-height:1.25;margin:6px 0 8px}
+h2{font-size:19px;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}
+.small{font-size:13px}.dim{color:var(--dim)}
+label.field{display:block;margin-bottom:14px}
+label.field>span{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+input[type="text"],input[type="number"],select,textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--text)}
+textarea{resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.domain-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.domain-grid button{text-align:left;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;font-size:15px}
+.domain-grid button small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:2px}
+.domain-grid button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 12px;cursor:pointer;margin-bottom:8px;font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+.check.red input{accent-color:#DC2626}
+.check small{display:block;color:var(--dim);font-size:13px;margin-top:1px}
+.panel{border:1px solid var(--border);background:var(--surface2);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel.alert{border-color:var(--danger-border);background:var(--danger-bg)}
+.panel h3{font-size:15px}
+details.sys{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px 12px;margin-bottom:8px}
+details.sys summary{cursor:pointer;font-weight:500;font-size:15px;display:flex;align-items:center;gap:8px;padding:6px 0}
+details.sys .inner{padding:6px 0 10px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);vertical-align:middle}
+.pill.red{background:#DC2626;color:#fff;border-color:#DC2626}
+.pill.amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+.pill.teal{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.pill.tag{background:var(--accent);color:var(--on-accent);border-color:var(--accent);letter-spacing:.05em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.chip-group{margin-bottom:16px}
+.chip-group h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.navrow{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.navrow .grow{flex:1}
+.rail dl{margin:12px 0 0}
+.rail .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;border-bottom:1px dashed var(--border)}
+.rail .kv dt{color:var(--dim)} .rail .kv dd{margin:0;font-weight:600;text-align:right}
+.flaglist{list-style:none;margin:10px 0 0;padding:0}
+.flaglist li{font-size:13px;background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:9px;padding:6px 9px;margin-bottom:6px}
+.urgency{border-radius:16px;padding:16px;margin-bottom:16px;border:1px solid var(--border);background:var(--surface)}
+.urgency.emergency{background:#DC2626;color:#fff;border-color:#DC2626}
+.urgency.urgent{background:var(--amber-bg);border-color:var(--amber-border)}
+.urgency .big{font-size:20px;font-weight:700;line-height:1.25}
+.diff{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px}
+.diff .head{display:flex;gap:12px;align-items:flex-start}
+.rank{width:34px;height:34px;flex:none;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.diff h3{font-size:17px;line-height:1.3}
+.bar{height:8px;background:var(--border);border-radius:999px;overflow:hidden;margin:12px 0 4px}
+.bar>div{height:100%;background:var(--accent);border-radius:999px}
+.fitgrid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media(min-width:700px){.fitgrid{grid-template-columns:1fr 1fr}}
+.fitgrid h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.fitgrid ul{margin:0;padding:0;list-style:none;font-size:14px}
+.fitgrid li{margin-bottom:4px}
+.nextbox{background:var(--surface2);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px}
+.nextbox ul{margin:6px 0 0;padding-left:18px}
+.callout{border-radius:16px;padding:14px 16px;font-size:14px;margin-bottom:14px;border:1px solid var(--border);background:var(--surface)}
+.callout.teal{background:var(--accent-soft);border-color:var(--accent)}
+.callout.red{background:var(--danger-bg);border-color:var(--danger-border)}
+.callout.amber{background:var(--amber-bg);border-color:var(--amber-border)}
+.callout ul{margin:6px 0 0;padding-left:18px}
+.book dt{color:var(--dim);font-size:12px}.book dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.libgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.libgrid{grid-template-columns:1fr 1fr}}
+.libgrid ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+textarea.summary{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;min-height:180px}
+.error{background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+footer{border-top:1px solid var(--border);padding:20px 0 30px;font-size:13px;color:var(--dim)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{
+  header.top,nav.main,.no-print,footer{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.diff,.urgency{border-color:#999;break-inside:avoid}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="mark" aria-hidden="true">✚</div>
+      <div class="ttl">
+        <b>Physio Diagnosis Assistant by Dr Amgad</b>
+        <span>Guided screening &amp; ranked differentials for physiotherapists</span>
+      </div>
+      <button class="btn" id="btn-new-top" type="button">+ New assessment</button>
+    </div>
+    <nav class="main" aria-label="Main">
+      <button type="button" data-view="assess" aria-current="page">Assessment</button>
+      <button type="button" data-view="results" id="nav-results" hidden>Results</button>
+      <button type="button" data-view="library">Red flags &amp; special tests</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="view-assess"></div>
+  <div id="view-results" hidden></div>
+  <div id="view-library" hidden></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Physio Diagnosis Assistant by Dr Amgad.</strong> <strong>Decision support only.</strong> This public version uses transparent, structured rule-based scoring in your browser — not live AI and not a literature search. It does not give a definitive diagnosis and does not replace clinical judgement, examination, imaging, or urgent medical assessment. Nothing you enter is saved, transmitted, or shared; reloading the page clears everything. Do not enter patient-identifying information.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   Physio Diagnosis Assistant by Dr Amgad (static, no-save)
+   Rule-based decision support. No storage, no network calls
+   with entered data. Reloading clears everything.
+   ============================================================ */
+
+/* ---------- Clinical data ---------- */
+var BODY_REGIONS = {
+  "MSK": ["Cervical spine","Thoracic spine","Lumbar spine / SIJ","Shoulder","Elbow","Wrist / Hand","Hip / Groin","Knee","Ankle / Foot","TMJ","Multi-region"],
+  "Neurological": ["Cervical spine","Lumbar spine / Radiculopathy","Peripheral nerve","Brain / Central","Balance / Vestibular","Multi-region"],
+  "Internal Medicine": ["Chest / Cardiopulmonary","Abdomen / Visceral referral","Lumbar spine (visceral referral)","Shoulder (visceral referral)","General / Systemic","Multi-region"],
+  "Mixed": ["Cervical spine","Thoracic spine","Lumbar spine / SIJ","Shoulder","Knee","Hip / Groin","Chest / Cardiopulmonary","General / Systemic","Multi-region"]
+};
+var RED_FLAGS_BY_DOMAIN = {
+  "MSK": ["Significant trauma / suspected fracture","Bladder or bowel dysfunction","Saddle anaesthesia","Progressive neurological deficit","Unexplained weight loss","Fever / suspected infection","History of cancer","Unrelenting night pain","IV drug use / immunosuppression","Severe or worsening pain despite treatment"],
+  "Neurological": ["Sudden weakness or facial droop","Speech disturbance","Loss of consciousness / collapse","Seizure","Thunderclap / worst-ever headache","Neck stiffness / photophobia / fever","Progressive weakness","Bowel / bladder change with neuro signs","Recent head injury on anticoagulants"],
+  "Internal Medicine": ["Chest pain / pressure","Dyspnoea at rest","Palpitations with syncope","Syncope / pre-syncope","Haemoptysis","Severe abdominal pain","GI bleeding / melaena","Unexplained fever / rigors","Calf swelling + chest symptoms (PE concern)"],
+  "Mixed": ["Significant trauma / suspected fracture","Bladder or bowel dysfunction","Saddle anaesthesia","Progressive neurological deficit","Chest pain / pressure","Dyspnoea at rest","Unexplained weight loss","Fever / suspected infection","History of cancer","Unrelenting night pain","Sudden weakness or facial droop","Thunderclap headache"]
+};
+var ALL_RED_FLAGS = [];
+Object.keys(RED_FLAGS_BY_DOMAIN).forEach(function(k){ RED_FLAGS_BY_DOMAIN[k].forEach(function(f){ if(ALL_RED_FLAGS.indexOf(f)<0) ALL_RED_FLAGS.push(f); }); });
+
+/* Clinical screening — pain-pattern questions */
+var PAIN_PATTERN_QUESTIONS = [
+  {q:"Pain unchanged by position, movement, or pressing on the painful area", pointsTo:"Visceral pattern — mechanical pain usually changes with load or palpation"},
+  {q:"Pain comes on with exertion (walking, stairs, effort) and eases within minutes of rest", pointsTo:"Cardiac / visceral pattern until proven otherwise"},
+  {q:"Pain is constant, or comes in waves, regardless of activity", pointsTo:"Visceral pattern — colicky or constant organ pain"},
+  {q:"Pain accompanied by nausea, sweating, breathlessness, palpitations, or feeling unwell", pointsTo:"Systemic / visceral accompaniments"},
+  {q:"Pain related to meals, swallowing, bowel habit, or passing urine", pointsTo:"GI / hepatic-biliary / urogenital source"},
+  {q:"Pain wakes the patient at night and stays the same whatever position they try", pointsTo:"Non-mechanical pattern — screen for visceral, inflammatory, or serious pathology"},
+  {q:"Painful area also has a rash, swelling, colour change, or a lump", pointsTo:"Local non-MSK cause — examine and screen the system"},
+  {q:"Pain pattern has changed, spread, or failed to respond as a mechanical problem should", pointsTo:"Re-screen — pattern change lowers the referral threshold"}
+];
+/* Clinical screening — system-by-system prompts */
+var SYSTEMS_SCREENING = {
+  "Haematologic": ["Easy bruising / unexplained bleeding","Unusual pallor / fatigue","Recurrent infections"],
+  "Cardiovascular": ["Chest pain or pressure on exertion","Breathlessness on exertion or lying flat","Palpitations","Ankle swelling","Calf pain or swelling"],
+  "Pulmonary": ["Persistent cough","Coughing blood","Wheeze / breathlessness at rest","Pleuritic chest pain (worse breathing in)"],
+  "Gastrointestinal": ["Abdominal pain","Change in bowel habit","Blood in stool / black stools","Difficulty swallowing","Persistent nausea or vomiting"],
+  "Hepatic & biliary": ["Jaundice / yellowing of the eyes","Right upper abdominal pain after fatty meals","Dark urine / pale stools","Known liver disease / heavy alcohol use"],
+  "Urogenital": ["Blood in urine","Pain or burning passing urine","New urinary urgency, frequency, or incontinence","Flank pain"],
+  "Endocrine & metabolic": ["Unintentional weight change","Excessive thirst / passing more urine","Heat or cold intolerance","Known diabetes / thyroid disease"],
+  "Immunologic": ["Pain and swelling in multiple joints","Skin rash / mouth ulcers","Known autoimmune condition","Morning stiffness lasting over 1 hour"],
+  "Cancer screen": ["Previous cancer","Unexplained weight loss","Drenching night sweats","New lump","Family history of cancer"]
+};
+/* Clinical screening — region prompts */
+var REGION_SCREENING = {
+  "Head, neck & back": ["Headache that is new, changing, or worst-ever","Jaw pain or clicking with neck symptoms","Dizziness or visual change with neck movement","Symptoms in BOTH arms or hands (myelopathy check)","Back pain with fever, IV drug use, or recent infection"],
+  "Sacrum, sacroiliac & pelvis": ["Pain with any bowel or bladder change","Perineal / saddle numbness","Gynaecological symptoms or known prostate problems","Pain after a fall in an older or osteoporotic patient"],
+  "Lower quadrant — buttock, hip, groin, thigh, leg": ["Groin pain with urinary symptoms","Hip pain in a child or adolescent","Leg swelling, redness, or calf tenderness","Groin lump or testicular pain"],
+  "Chest, breasts & ribs": ["Breast lump, skin change, or nipple discharge","Chest pain brought on by exertion","Pain sharply worse on breathing in","Chest wall pain NOT reproduced by pressing or movement"],
+  "Shoulder & upper extremity": ["Shoulder / arm pain brought on by exertion, easing with rest","Shoulder pain with hand wasting or weak grip (apical lung check)","Neck symptoms accompanying the arm pain","Arm pain with colour change, swelling, or pulse difference"]
+};
+function regionScreeningGroupFor(region){
+  var r = (region||"").toLowerCase();
+  if(/wrist|hand|elbow|shoulder|peripheral/.test(r)) return "Shoulder & upper extremity";
+  if(/chest|cardiopulmonary|thoracic/.test(r)) return "Chest, breasts & ribs";
+  if(/sij|pelvis|abdomen/.test(r)) return "Sacrum, sacroiliac & pelvis";
+  if(/hip|groin|knee|ankle|foot/.test(r)) return "Lower quadrant — buttock, hip, groin, thigh, leg";
+  return "Head, neck & back";
+}
+
+/* Structured examination / presentation findings (Step 4 chips) */
+var FINDING_GROUPS = [
+  {group:"Shoulder", items:[
+    ["painfulArc","Painful arc positive"],["emptyCan","Empty can (Jobe) positive / weak"],["lagSign","External rotation lag sign positive"],
+    ["capsularStiffness","Global stiffness, capsular pattern (ER most limited)"],["acJointPain","Pain localised to AC joint / cross-body adduction"],
+    ["overheadPain","Pain with overhead reach / lifting away from body"],["nightShoulderPain","Night pain lying on the shoulder"]]},
+  {group:"Spine & nerve root", items:[
+    ["dermatomalLegPain","Leg pain below the knee in a dermatomal pattern"],["slrPositive","Straight leg raise / slump positive"],
+    ["dermatomalArmPain","Arm pain in a dermatomal pattern"],["spurlingPositive","Spurling's test positive"],
+    ["myotomalWeakness","Myotomal weakness / reflex change"],["footDrop","Foot drop"],
+    ["bilateralHandSymptoms","Clumsy hands / symptoms in both arms"],["gaitDisturbance","Gait disturbance / balance change"],
+    ["saddleNumbness","Saddle / perineal numbness"],["bladderBowelChange","New bladder or bowel change"]]},
+  {group:"Wrist & hand", items:[
+    ["medianParaesthesia","Tingling/numbness in thumb, index, middle finger"],["nightHandSymptoms","Hand symptoms worse at night / shaking hand relieves"],
+    ["phalenPositive","Phalen test positive"],["tinelPositive","Tinel sign at carpal tunnel positive"],
+    ["thenarWasting","Thenar wasting / weak thumb abduction"],["gripWeakness","Weak grip / dropping objects"]]},
+  {group:"Hip, knee, ankle & foot", items:[
+    ["groinPain","Groin pain"],["hipStiffness","Hip stiffness, reduced internal rotation"],["kneeSwelling","Knee swelling / effusion"],
+    ["kneeLocking","Knee locking or catching"],["kneeGivingWay","Knee giving way / instability"],["twistingInjury","Twisting injury / pop at time of injury"],
+    ["anteriorKneePain","Anterior knee pain — stairs, squatting, prolonged sitting"],["jointLinePain","Joint-line tenderness"],
+    ["ankleInversion","Inversion ankle injury"],["achillesPain","Achilles pain / morning stiffness"],
+    ["plantarHeelPain","Plantar heel pain, worst with first steps"],["unableToWeightBear","Unable to weight-bear"]]},
+  {group:"Neurological", items:[
+    ["suddenFocalWeakness","Sudden weakness of face / arm / leg"],["speechDisturbance","Speech disturbance / aphasia"],
+    ["facialDroop","Facial droop"],["visualLoss","Acute visual loss or double vision"],
+    ["transientEpisode","Symptoms transient — minutes, then resolved"],["vertigoDiplopia","Vertigo with double vision"],
+    ["positionalVertigo","Brief vertigo triggered by head position change"],["restingTremor","Resting tremor"],
+    ["bradykinesia","Slowness of movement / shuffling gait"],["rigidity","Rigidity / stiffness of limbs"],
+    ["relapsingEpisodes","Episodes separated in time (e.g. optic neuritis, prior weakness)"],["stockingGlove","Stocking-glove numbness, both feet/hands"],
+    ["progressiveWeakness","Progressively worsening weakness"],["coordinationLoss","Loss of coordination / ataxia"]]},
+  {group:"Systemic / visceral", items:[
+    ["exertionalPain","Pain brought on by exertion, easing with rest"],["chestPain","Chest pain or pressure"],
+    ["breathlessness","Breathlessness"],["sweatingNausea","Sweating / nausea with the pain"],
+    ["fever","Fever"],["weightLoss","Unexplained weight loss"],["calfSwelling","Calf swelling / tenderness"],
+    ["abdominalSymptoms","Abdominal pain / GI symptoms"],["urinarySymptoms","Urinary symptoms / blood in urine"],
+    ["jaundice","Jaundice"],["multiJointSwelling","Several joints painful and swollen"],
+    ["prolongedMorningStiffness","Morning stiffness over 1 hour"]]}
+];
+var FINDING_LABELS = {};
+FINDING_GROUPS.forEach(function(g){ g.items.forEach(function(it){ FINDING_LABELS[it[0]] = it[1]; }); });
+
+var SPECIAL_TESTS_LIBRARY = [
+  {region:"Cervical spine", tests:["Spurling's test","Cervical distraction","Upper limb tension test (ULTT)","Hoffmann's sign / Babinski / clonus (myelopathy)","Dermatomes, myotomes, reflexes","Vertebral artery considerations — follow local protocol"]},
+  {region:"Lumbar spine", tests:["Straight leg raise (SLR) / crossed SLR","Slump test","Prone knee bend / femoral nerve stretch","Dermatomes, myotomes, reflexes","Babinski / clonus","Perianal sensation & anal tone (cauda equina screen)"]},
+  {region:"Shoulder", tests:["Painful arc","Hawkins–Kennedy","Empty can (Jobe)","External rotation lag","Apprehension / relocation","AC joint tests (cross-body adduction)"]},
+  {region:"Elbow", tests:["Cozen's / Mill's tests (lateral elbow pain)","Golfer's elbow test (medial)","Elbow flexion test / Tinel at cubital tunnel","Valgus / varus stress (ligament integrity)"]},
+  {region:"Wrist / Hand — carpal tunnel (CTS-6)", tests:["CTS-6 battery (preferred): symptom questions + Phalen test","Tinel sign at the carpal tunnel","Durkan carpal compression test","Static 2-point discrimination","Thenar atrophy / abductor pollicis brevis assessment"]},
+  {region:"Hip", tests:["FADIR","FABER","Thomas test","Trendelenburg","Log roll","Scour test"]},
+  {region:"Knee", tests:["Lachman","Anterior / posterior drawer","McMurray's","Thessaly test","Valgus / varus stress","Patellar apprehension"]},
+  {region:"Ankle / Foot", tests:["Anterior drawer (ankle)","Talar tilt","Squeeze / external rotation tests (syndesmosis)","Thompson calf squeeze (Achilles rupture)","Windlass test (plantar fascia)","Ottawa ankle/foot rules for imaging decisions"]},
+  {region:"Neuro / Vestibular", tests:["Dix–Hallpike","Head impulse (HINTS — trained clinicians only)","Romberg","Coordination: finger–nose, heel–shin","Gait assessment","Cranial nerves screen"]}
+];
+
+var CTS_GUIDANCE = {
+  title:"Carpal tunnel — test battery & first-line care",
+  battery:"Preferred test battery: CTS-6 — symptom questions combined with the Phalen test, Tinel sign, Durkan compression test, 2-point discrimination, and assessment for thenar atrophy.",
+  firstLine:"First-line for mild to moderate CTS: a forearm-based wrist splint worn at night, holding the wrist near neutral.",
+};
+var LBP_GUIDANCE = {
+  title:"Low back pain & sciatica — manual therapy & modalities",
+  points:[
+    "Consider manual therapy (spinal manipulation, mobilisation, or soft tissue techniques such as massage) only as part of a treatment package that includes exercise.",
+    "Do not offer therapeutic ultrasound for low back pain with or without sciatica.",
+    "Do not offer interferential therapy for low back pain with or without sciatica."
+  ],
+};
+
+
+/* ---------- Rule-based analysis engine (transparent, client-side) ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+function buildContext(input){
+  var textParts = [input.complaint,input.mechanism,input.painCharacter,input.painPatternText,input.aggravating,input.relieving,
+    input.pastHistory,input.medications,input.neuro,input.exam,input.specialTests,input.notes,input.duration,input.onset];
+  var blob = textParts.filter(Boolean).join(" . ").toLowerCase();
+  var flags = {};
+  (input.findings||[]).forEach(function(f){ flags[f]=true; });
+
+  /* negation-aware text search: "no exertional pain", "lag negative" do not count as positive */
+  function pos(re){
+    var m, rx = new RegExp(re.source, "gi");
+    while((m = rx.exec(blob)) !== null){
+      var before = blob.slice(Math.max(0,m.index-28), m.index);
+      var after = blob.slice(m.index+m[0].length, m.index+m[0].length+18);
+      if(/\b(no|not|without|denies|denied|never|absent|negative for|free of)\b[^.;]*$/.test(before)) continue;
+      if(/^\s*(is\s+|was\s+)?(negative|neg\b|-ve|absent|normal|intact)/.test(after)) continue;
+      return true;
+    }
+    return false;
+  }
+  function has(re){ return re.test(blob); }
+
+  var rf = input.redFlags||[];
+  function rfHas(s){ return rf.some(function(f){ return f.toLowerCase().indexOf(s)>=0; }); }
+  var pp = input.painPattern||[];           /* pain-pattern ticked questions */
+  var systems = input.systems||{};          /* systems screen */
+  var regionChecks = input.regionChecks||[];/* region screen */
+  function sysCount(name){ return (systems[name]||[]).length; }
+  var systemsTotal = Object.keys(systems).reduce(function(n,k){ return n+(systems[k]||[]).length; },0);
+  function ppHas(s){ return pp.some(function(q){ return q.toLowerCase().indexOf(s)>=0; }); }
+  function rcHas(s){ return regionChecks.some(function(q){ return q.toLowerCase().indexOf(s)>=0; }); }
+
+  /* --- derive clinical flags from every input channel --- */
+  if(ppHas("exertion") || rcHas("exertion") || sysCount("Cardiovascular")>0 && (systems["Cardiovascular"]||[]).join(" ").toLowerCase().indexOf("exertion")>=0) flags.exertionalPain = true;
+  if(pos(/exertion|exertional|on walking|when walking|climbing stairs|on effort|with effort/) &&
+     pos(/ease|eases|eased|reliev|rest|stopping|settles/)) flags.exertionalPain = true;
+  if(pos(/painful arc/)) flags.painfulArc = true;
+  if(pos(/empty can|jobe/)) flags.emptyCan = true;
+  if(pos(/lag sign|lag test|external rotation lag/)) flags.lagSign = true;
+  if(has(/lag[^.]{0,20}(negative|-ve|absent)/)) flags.lagNegative = true;
+  if(pos(/overhead|reaching up|lift(ing)? (the )?arm (up|overhead)|above (the )?head/)) flags.overheadPain = true;
+  if(pos(/capsular|global(ly)? (stiff|restricted)|frozen shoulder|adhesive capsulitis|external rotation (most )?limited|loss of (passive )?(external rotation|movement) in all/)) flags.capsularStiffness = true;
+  if(pos(/ac joint|acromioclavicular|cross[- ]body adduction|top of (the )?shoulder/)) flags.acJointPain = true;
+  if(pos(/below the knee|dermatomal|radicular|sciatica|shooting (pain )?down (the )?leg|radiat\w+ (to|down) (the )?(calf|foot|leg)/)) flags.dermatomalLegPain = true;
+  if(pos(/straight leg raise|\bslr\b|slump test/)) flags.slrPositive = true;
+  if(pos(/dermatomal arm|radiat\w+ (to|down) (the )?(arm|hand|fingers)|pain (shooting )?down (the )?arm/)) flags.dermatomalArmPain = true;
+  if(pos(/spurling/)) flags.spurlingPositive = true;
+  if(pos(/foot drop|weak (big toe|great toe|ankle dorsiflexion|dorsiflexion)|myotomal|reduced reflex|absent reflex|weak grip strength with neck/)) flags.myotomalWeakness = true;
+  if(pos(/clumsy hands|both hands|bilateral (hand|arm)|dropping (small )?objects with both|hand clumsiness/)) flags.bilateralHandSymptoms = true;
+  if(pos(/gait (disturbance|change|unsteady|ataxic)|unsteady (gait|walking)|balance (problems|change|disturbance)/)) flags.gaitDisturbance = true;
+  if(rfHas("saddle") || rcHas("saddle") || pos(/saddle (anaesthesia|anesthesia|numbness)|perineal numbness|numb(ness)? (around|in) (the )?(saddle|perineum|genitals)/)) flags.saddleNumbness = true;
+  if(rfHas("bladder") || rfHas("bowel") || rcHas("bowel or bladder") || pos(/bladder (dysfunction|change|retention|incontinence)|bowel (dysfunction|change|incontinence)|urinary retention|loss of bladder|new incontinence|difficulty (passing urine|urinating) with back/)) flags.bladderBowelChange = true;
+  if(pos(/thumb,? index|median (nerve )?distribution|tingling in (the )?(thumb|fingers|hand)|pins and needles in (the )?(thumb|hand|fingers)|numb(ness)? in (the )?(thumb|index|middle)/)) flags.medianParaesthesia = true;
+  if(pos(/worse at night.{0,30}(hand|finger|tingling)|night.{0,20}(tingling|numbness) in (the )?hand|shaking (the )?hand|flick sign|wakes? (her|him|them|the patient) at night with (hand|finger)/)) flags.nightHandSymptoms = true;
+  if(pos(/phalen/)) flags.phalenPositive = true;
+  if(pos(/tinel/)) flags.tinelPositive = true;
+  if(pos(/thenar (wasting|atrophy)|wasting of (the )?thenar/)) flags.thenarWasting = true;
+  if(pos(/carpal tunnel|\bcts\b/)) flags.carpalTunnelMention = true;
+  if(pos(/groin pain|pain in (the )?groin/)) flags.groinPain = true;
+  if(pos(/hip stiffness|reduced (hip )?internal rotation|stiff hip/)) flags.hipStiffness = true;
+  if(pos(/knee (swelling|effusion)|swollen knee|fluid on (the )?knee/)) flags.kneeSwelling = true;
+  if(pos(/locking|catching/)) flags.kneeLocking = true;
+  if(pos(/giving way|knee (instability|gives way)|unstable knee/)) flags.kneeGivingWay = true;
+  if(pos(/twisting injury|twisted (the )?knee|\bpop\b (in|at) (the )?knee|pivot/)) flags.twistingInjury = true;
+  if(pos(/anterior knee pain|pain (at the )?front of (the )?knee|behind (the )?kneecap|patellofemoral|pain (on|with) stairs|prolonged sitting.{0,20}knee|movie sign/)) flags.anteriorKneePain = true;
+  if(pos(/joint[- ]line (tenderness|pain)/)) flags.jointLinePain = true;
+  if(pos(/inversion (injury|sprain)|rolled (the )?ankle|twisted (the )?ankle|ankle sprain/)) flags.ankleInversion = true;
+  if(pos(/achilles/)) flags.achillesPain = true;
+  if(pos(/plantar (heel|fasci)|heel pain.{0,30}first step|first steps? in the morning.{0,30}heel/)) flags.plantarHeelPain = true;
+  if(pos(/unable to weight[- ]?bear|cannot weight[- ]?bear|non[- ]weight[- ]?bearing/)) flags.unableToWeightBear = true;
+  if(rfHas("sudden weakness") || pos(/sudden (weakness|onset of weakness)|hemiparesis|hemiplegia|weakness of (the )?(face|arm|leg) (came on )?sudden|one[- ]sided weakness/)) flags.suddenFocalWeakness = true;
+  if(rfHas("speech") || pos(/aphasia|dysphasia|speech disturbance|slurred speech|dysarthria|unable to (speak|find words)|word[- ]finding difficulty|loss of speech/)) flags.speechDisturbance = true;
+  if(rfHas("facial droop") || pos(/facial droop|face (droop|drooping)|mouth droop/)) flags.facialDroop = true;
+  if(pos(/visual loss|loss of vision|double vision|diplopia|blurred vision|visual disturbance/)) flags.visualLoss = true;
+  if(pos(/diplopia|double vision/)) flags.diplopia = true;
+  if(pos(/vertigo|room spinning|spinning sensation/)) flags.vertigo = true;
+  if(flags.vertigo && flags.diplopia) flags.vertigoDiplopia = true;
+  if(pos(/transient|resolved (completely|within|after)|lasted (a few|\d+) minutes|minutes,? then (resolved|gone|better)|came and went|temporary (weakness|numbness|speech|vision)/)) flags.transientEpisode = true;
+  if(pos(/positional vertigo|vertigo (on|when) (rolling|turning|looking up|lying|getting up)|dix[- ]?hallpike|brief (episodes of )?vertigo (triggered|on)/)) flags.positionalVertigo = true;
+  if(pos(/resting tremor|tremor at rest|pill[- ]rolling/)) flags.restingTremor = true;
+  if(pos(/bradykinesia|slowness of movement|slow(ing)? (of )?movement|shuffling (gait|steps)|small steps|reduced arm swing|micrographia|masked facies|parkinson/)) flags.bradykinesia = true;
+  if(pos(/rigidity|cogwheel|lead[- ]pipe/)) flags.rigidity = true;
+  if(pos(/optic neuritis|relaps(e|ing)|episodes separated|multiple sclerosis|\bms\b relapse|internuclear/)) flags.relapsingEpisodes = true;
+  if(pos(/stocking[- ]glove|both feet.{0,25}(numb|tingling)|numbness in both (feet|hands)|peripheral neuropathy/)) flags.stockingGlove = true;
+  if(rfHas("progressive") || pos(/progressive(ly)? (worsening )?(weakness|deficit)|weakness (is )?(getting worse|progressing|worsening)|rapidly progressive/)) flags.progressiveWeakness = true;
+  if(pos(/rapidly progressive|over (a few|\d+) days.{0,30}weak|weakness over days|ascending weakness/)) flags.rapidProgression = true;
+  if(pos(/ataxia|loss of coordination|incoordination|finger[- ]nose (dysmetria|past[- ]pointing)|dysmetria/)) flags.coordinationLoss = true;
+  if(rfHas("chest pain") || rcHas("chest pain") || pos(/chest pain|chest pressure|tightness in (the )?chest|crushing (chest|pain)|pain radiating to (the )?(jaw|left arm)/)) flags.chestPain = true;
+  if(rfHas("dyspnoea") || pos(/breathless|shortness of breath|dyspnoea|dyspnea|blue lips|cyanosis|unable to (breathe|catch)/)) flags.breathlessness = true;
+  if(pos(/blue lips|cyanosis|cyanosed|cyanotic/)) flags.blueLips = true;
+  if(pos(/severe(ly)? breathless|breathless at rest|dyspnoea at rest|gasping|severe shortness of breath/)) flags.severeBreathlessness = true;
+  if(ppHas("nausea") || pos(/sweating|clammy|nausea|vomiting/)) flags.sweatingNausea = true;
+  if(rfHas("fever") || pos(/\bfever\b|febrile|temperature of 3[89]|rigors/)) flags.fever = true;
+  if(rfHas("weight loss") || pos(/weight loss|lost \d+\s?kg|unintentional weight/)) flags.weightLoss = true;
+  if(pos(/calf (swelling|pain|tenderness)|swollen calf/)) flags.calfSwelling = true;
+  if(sysCount("Gastrointestinal")>0 || pos(/abdominal pain|stomach pain|blood in (the )?stool|melaena|melena|difficulty swallowing|dysphagia/)) flags.abdominalSymptoms = true;
+  if(sysCount("Urogenital")>0 || pos(/blood in (the )?urine|haematuria|hematuria|burning (on|when) (passing urine|urinating)|flank pain/)) flags.urinarySymptoms = true;
+  if(sysCount("Hepatic & biliary")>0 || pos(/jaundice|yellowing of (the )?eyes|dark urine|pale stools/)) flags.jaundice = true;
+  if(pos(/several joints|multiple joints|polyarthritis|swollen joints/)) flags.multiJointSwelling = true;
+  if(pos(/morning stiffness (lasting )?(over|more than|>) ?(1 hour|an hour|60)/)) flags.prolongedMorningStiffness = true;
+  if(rfHas("trauma") || pos(/fracture|fall from|road traffic|significant trauma|deformity/)) flags.trauma = true;
+  if(rfHas("cancer") || pos(/history of cancer|previous cancer|known malignancy|metasta/)) flags.cancerHistory = true;
+  if(rfHas("night pain") || ppHas("wakes the patient at night")) flags.unrelentingNightPain = true;
+  if(rfHas("thunderclap") || pos(/thunderclap|worst[- ]ever headache|worst headache of (her|his|their|my) life|sudden severe headache/)) flags.thunderclap = true;
+  if(rfHas("seizure") || pos(/\bseizure\b|convulsion/)) flags.seizure = true;
+  if(rfHas("loss of consciousness") || pos(/loss of consciousness|collapsed|collapse|syncope|fainted/)) flags.syncope = true;
+  if(rfHas("haemoptysis") || pos(/coughing (up )?blood|haemoptysis|hemoptysis/)) flags.haemoptysis = true;
+  if(rfHas("gi bleeding") || pos(/gi bleeding|vomiting blood|haematemesis|black stools|melaena/)) flags.giBleeding = true;
+  if(rfHas("severe abdominal")) flags.severeAbdominalPain = true;
+  if(pos(/bilateral leg (pain|symptoms|weakness|numbness)|both legs (weak|numb|painful)/)) flags.bilateralLegSymptoms = true;
+  if(pos(/diabetes|diabetic/)) flags.diabetes = true;
+  if(pos(/low back pain|lower back pain|back pain/)) flags.backPain = true;
+  if(pos(/neck pain/)) flags.neckPain = true;
+  if(pos(/shoulder pain|pain in (the )?(left |right )?shoulder/)) flags.shoulderPain = true;
+  if(pos(/knee pain/)) flags.kneePain = true;
+  if(pos(/hip pain/)) flags.hipPain = true;
+  if(pos(/reproduced by (pressing|palpation)|tender to palpation|pain on palpation of (the )?chest wall/)) flags.palpationReproduces = true;
+  if(ppHas("unchanged by position")) flags.nonMechanical = true;
+  if(ppHas("constant, or comes in waves")) flags.constantPain = true;
+  if(ppHas("related to meals")) flags.mealRelated = true;
+
+  var onsetText = (input.onset||"").toLowerCase();
+  var sudden = onsetText.indexOf("sudden")>=0 || pos(/sudden(ly)? (onset|came on|started|weakness|pain|headache|loss)|abrupt onset|woke (up )?with|overnight onset|within minutes/);
+  var gradual = onsetText.indexOf("gradual")>=0 || onsetText.indexOf("insidious")>=0 || pos(/gradual(ly)?|insidious|slowly (progressive|worsening|developing)|over (months|years)/);
+  var traumatic = onsetText.indexOf("trauma")>=0 || flags.trauma;
+
+  return {
+    input:input, blob:blob, flags:flags, pos:pos, has:has,
+    age:(input.age==null||input.age===""?null:Number(input.age)),
+    sex:input.sex||"", domain:input.domain||"", region:input.region||"",
+    redFlags:rf, painPattern:pp, systems:systems, regionChecks:regionChecks,
+    sysCount:sysCount, systemsTotal:systemsTotal,
+    screeningCount: pp.length + regionChecks.length + systemsTotal,
+    sudden:sudden, gradual:gradual, traumatic:traumatic,
+    f:function(name){ return !!flags[name]; },
+    regionIs:function(re){ return re.test((input.region||"").toLowerCase()); }
+  };
+}
+
+/* Each condition: region pattern, base score, weighted rules.
+   Points are relative match weights, NOT probabilities. */
+var CONDITIONS = [
+{id:"cardiac", name:"Cardiac ischaemia masquerading as shoulder / arm / chest pain", cat:"Internal medicine — viscerogenic", visc:true,
+ region:/shoulder|chest|arm|thoracic|general|multi/, base:6,
+ rules:[
+  [function(H){return H.f("exertionalPain");},46,"Pain brought on by exertion and easing with rest — the classic visceral/cardiac pattern"],
+  [function(H){return H.f("chestPain");},34,"Chest pain or pressure reported"],
+  [function(H){return H.f("breathlessness");},16,"Breathlessness accompanying the pain"],
+  [function(H){return H.f("sweatingNausea");},12,"Sweating / nausea accompanying the pain"],
+  [function(H){return H.f("nonMechanical");},12,"Pain unchanged by position, movement, or palpation"],
+  [function(H){return H.age!=null&&H.age>=45;},6,"Age 45 or over"],
+  [function(H){return H.sysCount("Cardiovascular")>0;},12,"Positive cardiovascular system screen"]],
+ against:[
+  [function(H){return H.f("palpationReproduces")&&!H.f("exertionalPain");},18,"Pain reproduced by palpation and no exertional pattern — more mechanical"],
+  [function(H){return H.f("painfulArc")&&!H.f("exertionalPain")&&!H.f("chestPain");},14,"Painful arc present with no exertional or chest symptoms"]],
+ tests:["Do not use physio special tests to exclude this — urgent medical assessment, ECG and troponin per local pathway","Ask directly: exertional pattern, radiation to jaw/arm, sweating, breathlessness, palpitations","Record vitals (BP, HR, SpO2) if trained and equipment is available, without delaying referral"],
+ management:"Emergency medical referral first. No physiotherapy treatment or exercise testing until cardiac cause is excluded by medical assessment."},
+
+{id:"stroke", name:"Acute stroke", cat:"Neurological — emergency", emergency:true,
+ region:/brain|central|balance|vestibular|multi|cervical/, base:4,
+ rules:[
+  [function(H){return H.sudden&&(H.f("suddenFocalWeakness")||H.f("speechDisturbance")||H.f("facialDroop"));},62,"Sudden focal neurology (weakness / speech / facial droop)"],
+  [function(H){return H.f("speechDisturbance");},26,"Speech disturbance / aphasia"],
+  [function(H){return H.f("suddenFocalWeakness");},26,"Sudden weakness of face, arm, or leg"],
+  [function(H){return H.f("facialDroop");},20,"Facial droop"],
+  [function(H){return H.sudden&&H.f("visualLoss");},24,"Sudden visual loss or double vision"],
+  [function(H){return H.f("thunderclap");},18,"Thunderclap / worst-ever headache"],
+  [function(H){return H.age!=null&&H.age>=55;},5,"Age 55 or over"]],
+ against:[
+  [function(H){return H.gradual&&!H.sudden;},22,"Gradual onset over months argues against an acute vascular event"],
+  [function(H){return H.f("transientEpisode")&&!H.f("suddenFocalWeakness")&&!H.f("speechDisturbance");},16,"Fully transient episode — consider TIA pathway instead"]],
+ tests:["Time-critical stroke pathway now — note exact time of onset / last known well","FAST / BE-FAST screen; blood glucose if trained (hypoglycaemia mimic)","Do not delay transfer for a full physio examination"],
+ management:"Emergency referral via the local stroke pathway immediately. Rehabilitation planning is deferred until after acute medical assessment and imaging."},
+
+{id:"posteriorTIA", name:"Posterior-circulation TIA / vertebrobasilar ischaemia", cat:"Neurological — urgent",
+ region:/balance|vestibular|brain|central|cervical|multi/, base:4,
+ rules:[
+  [function(H){return H.f("vertigoDiplopia");},44,"Vertigo combined with double vision — posterior-circulation pattern, not simple BPPV"],
+  [function(H){return H.f("transientEpisode")&&(H.f("vertigo")||H.f("diplopia")||H.f("visualLoss"));},30,"Transient posterior-circulation symptoms that resolved — TIA until proven otherwise"],
+  [function(H){return (H.f("coordinationLoss")||H.f("gaitDisturbance"))&&(H.f("vertigo")||H.f("diplopia")||H.f("visualLoss"));},14,"Ataxia / gait disturbance accompanying the episode"],
+  [function(H){return H.f("speechDisturbance")&&H.f("transientEpisode");},18,"Transient speech disturbance"],
+  [function(H){return H.age!=null&&H.age>=55;},5,"Age 55 or over"]],
+ against:[
+  [function(H){return H.f("positionalVertigo")&&!H.f("diplopia")&&!H.f("visualLoss");},20,"Brief position-triggered vertigo without diplopia fits BPPV better"]],
+ tests:["Urgent same-day TIA / stroke-service referral per local pathway — do not watch and wait","HINTS examination only if trained; otherwise do not use it to rule out central causes","Ask about transient weakness, speech, vision, and vascular risk factors; check pulse rhythm / BP if trained"],
+ management:"Urgent medical referral first (same-day TIA pathway). No vestibular rehabilitation or neck manipulation until central causes are assessed."},
+
+{id:"strokeMimic", name:"Stroke mimic (migraine, seizure, functional symptoms, metabolic cause)", cat:"Neurological",
+ region:/brain|central|balance|vestibular|multi/, base:2,
+ rules:[
+  [function(H){return H.f("seizure");},22,"Seizure reported — post-ictal weakness can mimic stroke"],
+  [function(H){return H.pos(/migraine|visual aura|scintillating/);},22,"Migraine / aura features"],
+  [function(H){return H.pos(/hypoglycaemia|hypoglycemia|low blood sugar/);},20,"Possible hypoglycaemia"],
+  [function(H){return H.age!=null&&H.age<40&&H.f("speechDisturbance");},8,"Younger patient — mimics are relatively more common, but stroke still occurs"]],
+ against:[
+  [function(H){return H.sudden&&(H.f("suddenFocalWeakness")||H.f("facialDroop"));},10,"Sudden focal deficit must be treated as stroke until imaging proves otherwise"]],
+ tests:["Consider only alongside — never instead of — the emergency stroke pathway","Blood glucose, temperature, medication/substance review by medical team"],
+ management:"Medical assessment first. Never use a possible mimic to delay emergency stroke referral."},
+
+{id:"caudaEquina", name:"Cauda equina syndrome", cat:"Spinal — emergency", emergency:true,
+ region:/lumbar|sij|pelvis|multi/, base:4,
+ rules:[
+  [function(H){return H.f("saddleNumbness")&&H.f("bladderBowelChange");},66,"Saddle anaesthesia together with bladder/bowel change"],
+  [function(H){return H.f("saddleNumbness");},34,"Saddle / perineal numbness"],
+  [function(H){return H.f("bladderBowelChange");},34,"New bladder or bowel dysfunction"],
+  [function(H){return H.f("bilateralLegSymptoms");},20,"Bilateral leg pain, numbness, or weakness"],
+  [function(H){return H.f("dermatomalLegPain");},10,"Radicular leg pain"]],
+ against:[],
+ tests:["Emergency same-day MRI pathway via emergency department / spinal service","Perianal sensation, anal tone, bladder scan only within medical assessment — do not delay transfer","Document time of onset of saddle/bladder symptoms"],
+ management:"Emergency referral now. No manual therapy, traction, or exercise programme until cauda equina is excluded by imaging."},
+
+{id:"rotatorCuff", name:"Rotator cuff–related shoulder pain", cat:"MSK — shoulder",
+ region:/shoulder/, base:14,
+ rules:[
+  [function(H){return H.f("painfulArc");},26,"Painful arc positive"],
+  [function(H){return H.f("emptyCan");},26,"Empty can (Jobe) positive / weak"],
+  [function(H){return H.f("overheadPain");},16,"Pain with overhead reach"],
+  [function(H){return H.f("nightShoulderPain");},10,"Night pain lying on the shoulder"],
+  [function(H){return H.f("lagNegative");},8,"External rotation lag negative — against a large full-thickness tear"],
+  [function(H){return H.age!=null&&H.age>=40;},6,"Age 40 or over"]],
+ against:[
+  [function(H){return H.f("capsularStiffness");},20,"Global capsular stiffness fits adhesive capsulitis better"],
+  [function(H){return H.f("exertionalPain");},26,"Exertional pattern easing with rest points away from the shoulder — cardiac screen first"],
+  [function(H){return H.f("lagSign");},12,"Positive lag sign raises concern for a significant cuff tear"]],
+ tests:["Test cluster, not a single test: painful arc + empty can + external-rotation strength/lag, read as probability shift","Compare active vs passive range — preserved passive range supports cuff-related pain over capsulitis","Screen neck and AC joint to exclude referred/local alternatives"],
+ management:"Phase-based rehab: Phase 1 settle pain and maintain movement with education and load modification; Phase 2 progressive rotator-cuff and scapular strengthening; Phase 3 return to overhead/function goals. Progress when pain response settles within 24 hours; reassess strength and function each phase."},
+
+{id:"cuffTear", name:"Significant rotator cuff tear", cat:"MSK — shoulder",
+ region:/shoulder/, base:4,
+ rules:[
+  [function(H){return H.f("lagSign");},40,"External rotation lag sign positive"],
+  [function(H){return H.traumatic&&H.f("overheadPain");},16,"Traumatic onset with loss of overhead function"],
+  [function(H){return H.pos(/unable to (lift|raise) (the )?arm|pseudoparalysis|marked weakness of (abduction|external rotation)/);},26,"Marked weakness / inability to lift the arm"]],
+ against:[
+  [function(H){return H.f("lagNegative");},24,"Lag sign negative"]],
+ tests:["Lag signs + strength testing as a cluster; consider imaging/orthopaedic opinion if traumatic weakness in a younger patient","Assess active vs passive elevation"],
+ management:"Early orthopaedic/sports-medicine opinion if traumatic or marked weakness; otherwise phase-based strengthening as for cuff-related pain with clear reassessment points."},
+
+{id:"adhesiveCapsulitis", name:"Adhesive capsulitis (frozen shoulder)", cat:"MSK — shoulder",
+ region:/shoulder/, base:8,
+ rules:[
+  [function(H){return H.f("capsularStiffness");},42,"Global stiffness in a capsular pattern, external rotation most limited"],
+  [function(H){return H.gradual&&H.f("capsularStiffness");},12,"Gradual, insidious onset with progressive stiffness"],
+  [function(H){return H.age!=null&&H.age>=40&&H.age<=65&&H.f("capsularStiffness");},8,"Typical age range 40–65"],
+  [function(H){return H.f("diabetes");},10,"Diabetes — a recognised association"],
+  [function(H){return H.f("nightShoulderPain");},8,"Night pain"]],
+ against:[
+  [function(H){return H.f("painfulArc")&&!H.f("capsularStiffness");},14,"Painful arc with preserved passive movement fits cuff-related pain better"]],
+ tests:["Passive range in all planes vs the other side — capsular pattern is the key discriminator","Exclude glenohumeral OA and cuff tear (lag signs, strength)"],
+ management:"Phase-based care matched to stage: pain-dominant stage — education, gentle mobility within tolerance, avoid aggressive stretching; stiffness-dominant — progressive mobility and strengthening; thawing — return to function. Set expectations on the long time course and reassess range objectively."},
+
+{id:"acJoint", name:"Acromioclavicular joint pain / OA", cat:"MSK — shoulder",
+ region:/shoulder/, base:6,
+ rules:[
+  [function(H){return H.f("acJointPain");},38,"Pain localised to the AC joint / cross-body adduction"]],
+ against:[
+  [function(H){return H.f("painfulArc")&&H.f("emptyCan");},10,"Cuff test cluster positive"]],
+ tests:["AC joint palpation + cross-body adduction as a small cluster; compare with cuff cluster"],
+ management:"Load modification for cross-body/overhead compression, progressive shoulder strengthening by phase; refer if persistent and functionally limiting despite rehab."},
+
+{id:"cervicalRadiculopathy", name:"Cervical radiculopathy", cat:"MSK / Neurological — neck",
+ region:/cervical|shoulder|peripheral|multi/, base:8,
+ rules:[
+  [function(H){return H.f("dermatomalArmPain");},34,"Arm pain in a dermatomal distribution"],
+  [function(H){return H.f("spurlingPositive");},22,"Spurling's test positive"],
+  [function(H){return H.f("neckPain");},10,"Neck pain accompanying arm symptoms"],
+  [function(H){return H.f("myotomalWeakness");},16,"Myotomal weakness / reflex change"]],
+ against:[
+  [function(H){return H.f("bilateralHandSymptoms")||H.f("gaitDisturbance");},18,"Bilateral hand symptoms or gait change — consider myelopathy instead"],
+  [function(H){return H.f("medianParaesthesia")&&H.f("nightHandSymptoms");},14,"Median-distribution night symptoms fit carpal tunnel better"]],
+ tests:["Cluster: Spurling's + cervical distraction + ULTT + dermatomes/myotomes/reflexes — probability shift, no single test diagnostic","Screen for myelopathy signs in every cervical case (gait, Hoffmann's, clonus, bilateral symptoms)"],
+ management:"Education and activity modification, progressive neck/scapular and upper-limb exercise by phase; monitor neurology at each visit. Refer urgently if weakness progresses or myelopathy signs appear."},
+
+{id:"cervicalMyelopathy", name:"Cervical myelopathy", cat:"Neurological — urgent",
+ region:/cervical|multi|brain/, base:4,
+ rules:[
+  [function(H){return H.f("bilateralHandSymptoms");},34,"Clumsy hands / symptoms in both arms"],
+  [function(H){return H.f("gaitDisturbance");},30,"Gait disturbance / imbalance"],
+  [function(H){return H.pos(/hoffmann|clonus|babinski|hyperreflexia|brisk reflexes/);},26,"Upper-motor-neuron signs (Hoffmann's / clonus / brisk reflexes)"],
+  [function(H){return H.f("bladderBowelChange")&&H.f("neckPain");},18,"Bladder change with neck symptoms"]],
+ against:[],
+ tests:["Urgent medical / spinal referral and MRI pathway — do not manipulate the neck","Full neuro screen: gait, hand dexterity, reflexes, Hoffmann's, clonus, plantar responses (cord-level localisation)"],
+ management:"Urgent referral first; rehabilitation only after specialist assessment. Avoid cervical manipulation and high-velocity techniques."},
+
+{id:"lumbarRadiculopathy", name:"Lumbar radiculopathy / sciatica", cat:"MSK / Neurological — lumbar",
+ region:/lumbar|sij|multi/, base:10,
+ rules:[
+  [function(H){return H.f("dermatomalLegPain");},36,"Leg pain below the knee in a dermatomal pattern"],
+  [function(H){return H.f("slrPositive");},22,"Straight leg raise / slump positive"],
+  [function(H){return H.f("myotomalWeakness")||H.f("footDrop");},18,"Myotomal weakness / foot drop"],
+  [function(H){return H.f("backPain");},8,"Back pain accompanying leg symptoms"]],
+ against:[
+  [function(H){return H.f("saddleNumbness")||H.f("bladderBowelChange");},20,"Saddle/bladder features — cauda equina pathway takes priority"]],
+ tests:["Cluster: SLR/crossed SLR + slump + dermatomes/myotomes/reflexes; re-check cauda equina screen every visit","Document neurological status objectively to detect progression"],
+ management:"Stay active with education and progressive exercise; manual therapy only within a package including exercise. Do not offer ultrasound or interferential therapy. Escalate urgently for progressive weakness or cauda equina features."},
+
+{id:"nslbp", name:"Non-specific low back pain", cat:"MSK — lumbar",
+ region:/lumbar|sij|multi/, base:12,
+ rules:[
+  [function(H){return H.f("backPain");},24,"Low back pain presentation"],
+  [function(H){return H.pos(/worse (with|after) sitting|bending| lifting|mechanical/);},10,"Mechanical aggravating pattern"],
+  [function(H){return H.redFlags.length===0;},10,"No red flags ticked"]],
+ against:[
+  [function(H){return H.f("dermatomalLegPain");},18,"Dermatomal leg pain below the knee fits radiculopathy better"],
+  [function(H){return H.f("fever")||H.f("weightLoss")||H.f("cancerHistory");},22,"Systemic features present — screen for serious pathology first"],
+  [function(H){return H.f("nonMechanical")||H.f("constantPain");},16,"Non-mechanical pain pattern — visceral/systemic screen first"]],
+ tests:["Red-flag and systems screen before settling on a mechanical label","Neurological screen of the legs; hip screen to exclude referred pain"],
+ management:"Reassurance, stay active, progressive exercise programme. Manual therapy only as part of a package including exercise; do not offer therapeutic ultrasound or interferential therapy for low back pain."},
+
+{id:"cts", name:"Carpal tunnel syndrome", cat:"MSK / Neurological — wrist & hand",
+ region:/wrist|hand|peripheral|multi/, base:8,
+ rules:[
+  [function(H){return H.f("medianParaesthesia");},34,"Tingling/numbness in median-nerve distribution"],
+  [function(H){return H.f("nightHandSymptoms");},26,"Symptoms worse at night / shaking the hand relieves"],
+  [function(H){return H.f("phalenPositive");},16,"Phalen test positive"],
+  [function(H){return H.f("tinelPositive");},14,"Tinel sign at the carpal tunnel positive"],
+  [function(H){return H.f("thenarWasting");},20,"Thenar wasting — more advanced compression"],
+  [function(H){return H.f("carpalTunnelMention");},14,"Carpal tunnel pattern described"]],
+ against:[
+  [function(H){return H.f("neckPain")&&H.f("dermatomalArmPain");},14,"Neck pain with dermatomal arm pain fits cervical radiculopathy better"],
+  [function(H){return H.f("stockingGlove");},14,"Symmetrical stocking-glove pattern fits peripheral neuropathy better"]],
+ tests:["CTS-6 battery (preferred): symptom questions + Phalen, Tinel, Durkan compression, 2-point discrimination, thenar atrophy assessment","Screen neck and consider diabetes/thyroid associations; document thenar bulk and grip"],
+ management:"First-line for mild–moderate CTS: forearm-based wrist splint worn at night with the wrist near neutral, plus activity modification and education. Refer for medical/surgical opinion if thenar wasting, constant numbness, or failure to improve."},
+
+{id:"hipOA", name:"Hip osteoarthritis", cat:"MSK — hip",
+ region:/hip|groin|multi/, base:10,
+ rules:[
+  [function(H){return H.f("groinPain");},30,"Groin pain — classic hip-joint referral"],
+  [function(H){return H.f("hipStiffness");},26,"Hip stiffness / reduced internal rotation"],
+  [function(H){return H.age!=null&&H.age>=50;},10,"Age 50 or over"],
+  [function(H){return H.pos(/pain (on|with) (walking|weight[- ]?bearing)|morning stiffness (under|less than) 30/);},10,"Weight-bearing pain / brief morning stiffness"]],
+ against:[
+  [function(H){return H.f("dermatomalLegPain");},16,"Dermatomal leg pain fits lumbar radiculopathy better"],
+  [function(H){return H.f("urinarySymptoms")&&H.f("groinPain");},14,"Groin pain with urinary symptoms — urogenital screen"]],
+ tests:["Hip cluster: log roll + FADIR/FABER + internal-rotation range, read as probability shift","Screen lumbar spine and SIJ; check gait and Trendelenburg"],
+ management:"Phase-based programme: education and weight/activity advice, progressive hip and trunk strengthening, aerobic conditioning; walking aids if needed. Refer for orthopaedic opinion if night pain and function remain poor despite rehab."},
+
+{id:"kneeOA", name:"Knee osteoarthritis", cat:"MSK — knee",
+ region:/knee|multi/, base:10,
+ rules:[
+  [function(H){return H.age!=null&&H.age>=50&&H.f("kneePain");},22,"Knee pain at age 50 or over"],
+  [function(H){return H.pos(/morning stiffness (under|less than|<) ?30|stiffness after sitting|crepitus|bony enlargement/);},16,"Brief morning stiffness / crepitus / bony enlargement"],
+  [function(H){return H.f("kneeSwelling");},8,"Intermittent swelling"]],
+ against:[
+  [function(H){return H.traumatic&&H.f("kneeSwelling");},16,"Acute traumatic swelling fits internal derangement better"],
+  [function(H){return H.f("fever")&&H.f("kneeSwelling");},22,"Hot swollen knee with fever — septic arthritis must be excluded urgently"]],
+ tests:["Clinical criteria first; imaging only if it changes management","Exclude inflammatory/septic features: heat, fever, inability to weight-bear"],
+ management:"Education, progressive quadriceps/hip strengthening and aerobic exercise by phase, weight management advice; adjuncts only where appropriate. Refer if mechanical locking or refractory disabling pain."},
+
+{id:"pfp", name:"Patellofemoral pain", cat:"MSK — knee",
+ region:/knee|multi/, base:8,
+ rules:[
+  [function(H){return H.f("anteriorKneePain");},38,"Anterior knee pain with stairs / squatting / prolonged sitting"],
+  [function(H){return H.age!=null&&H.age<45;},8,"Younger, active presentation"]],
+ against:[
+  [function(H){return H.f("kneeLocking")||H.f("kneeGivingWay");},16,"Locking/giving way fits meniscal or ligament injury better"]],
+ tests:["Exclude ligament/meniscal injury with a small test cluster; assess hip and quadriceps strength and load history"],
+ management:"Load management plus progressive quadriceps and hip strengthening by phase, graded return to stairs/running; education on load vs capacity."},
+
+{id:"meniscal", name:"Meniscal injury", cat:"MSK — knee",
+ region:/knee|multi/, base:6,
+ rules:[
+  [function(H){return H.f("kneeLocking");},30,"Locking or catching"],
+  [function(H){return H.f("jointLinePain");},22,"Joint-line tenderness"],
+  [function(H){return H.f("twistingInjury");},18,"Twisting injury mechanism"],
+  [function(H){return H.f("kneeSwelling");},10,"Knee swelling"]],
+ against:[
+  [function(H){return H.age!=null&&H.age>=55&&!H.traumatic;},12,"Older atraumatic presentation — degenerative change/OA more likely"]],
+ tests:["Cluster: joint-line tenderness + McMurray's/Thessaly + history of catching — probability shift only","True locked knee (cannot fully extend) needs prompt orthopaedic referral"],
+ management:"Phase-based rehab: settle swelling, restore range, progressive strengthening and neuromuscular control. Refer promptly if truly locked or recurrent mechanical symptoms despite rehab."},
+
+{id:"ligament", name:"Knee ligament injury (e.g. ACL / collateral)", cat:"MSK — knee",
+ region:/knee|multi/, base:6,
+ rules:[
+  [function(H){return H.f("kneeGivingWay");},30,"Giving way / instability"],
+  [function(H){return H.f("twistingInjury");},24,"Twisting / pivoting injury, possibly with a pop"],
+  [function(H){return H.f("kneeSwelling")&&H.traumatic;},16,"Rapid swelling after trauma — haemarthrosis pattern"]],
+ against:[],
+ tests:["Cluster: Lachman + anterior/posterior drawer + valgus/varus stress, compared with the other side","Ottawa knee rules for imaging decisions after trauma"],
+ management:"Early medical/sports-medicine assessment for suspected ACL rupture; phase-based rehab from swelling/range control to progressive strength, neuromuscular and return-to-sport criteria."},
+
+{id:"ankleSprain", name:"Lateral ankle sprain", cat:"MSK — ankle",
+ region:/ankle|foot|multi/, base:8,
+ rules:[
+  [function(H){return H.f("ankleInversion");},40,"Inversion injury mechanism"],
+  [function(H){return H.pos(/lateral ankle (pain|swelling)|swelling over (the )?lateral malleolus/);},16,"Lateral ankle pain/swelling"]],
+ against:[
+  [function(H){return H.f("unableToWeightBear");},10,"Unable to weight-bear — apply Ottawa rules to exclude fracture"]],
+ tests:["Ottawa ankle/foot rules for X-ray decisions","Anterior drawer / talar tilt once acute pain allows; syndesmosis squeeze test"],
+ management:"Phase-based: protection and optimal loading early, restore range, progressive calf/peroneal strengthening and balance/proprioception, graded return to sport with criteria-based progression."},
+
+{id:"achilles", name:"Achilles tendinopathy", cat:"MSK — ankle/foot",
+ region:/ankle|foot|multi/, base:6,
+ rules:[
+  [function(H){return H.f("achillesPain");},36,"Achilles pain / morning stiffness"],
+  [function(H){return H.pos(/pain (with|on) (running|hopping|heel raises)|load[- ]related (achilles|tendon) pain/);},14,"Load-related tendon pain"]],
+ against:[
+  [function(H){return H.pos(/sudden (pop|snap) in (the )?(calf|achilles)|unable to (plantarflex|push off)|palpable gap/);},26,"Sudden pop / push-off weakness — Achilles rupture must be excluded urgently"]],
+ tests:["Thompson calf-squeeze test if rupture is a consideration","Palpation, single-leg heel-raise capacity, load history"],
+ management:"Education and progressive tendon loading programme by phase (isometric → heavy slow resistance → energy-storage), graded return to running; avoid complete rest."},
+
+{id:"plantarHeel", name:"Plantar heel pain (plantar fasciitis)", cat:"MSK — foot",
+ region:/ankle|foot|multi/, base:6,
+ rules:[
+  [function(H){return H.f("plantarHeelPain");},40,"Plantar heel pain worst with first steps"]],
+ against:[
+  [function(H){return H.f("stockingGlove");},14,"Bilateral stocking-glove numbness fits neuropathy better"]],
+ tests:["Windlass test + medial calcaneal tubercle palpation as a small cluster","Screen for inflammatory features (bilateral, prolonged morning stiffness)"],
+ management:"Education, load modification, progressive plantar-fascia/calf loading programme, footwear advice; reassess against walking tolerance goals."},
+
+{id:"parkinsonism", name:"Parkinsonism (e.g. Parkinson's disease)", cat:"Neurological",
+ region:/brain|central|multi|balance/, base:6,
+ rules:[
+  [function(H){return H.f("bradykinesia");},34,"Bradykinesia / shuffling gait / reduced arm swing"],
+  [function(H){return H.f("restingTremor");},28,"Resting tremor"],
+  [function(H){return H.f("rigidity");},20,"Rigidity"],
+  [function(H){return H.gradual;},12,"Gradual, progressive course"],
+  [function(H){return H.age!=null&&H.age>=55;},6,"Age 55 or over"]],
+ against:[
+  [function(H){return H.sudden;},24,"Sudden onset argues against a degenerative cause — stroke pathway first"]],
+ tests:["Non-emergency neurology referral for diagnosis and medication review","Baseline function: gait speed, balance, falls history, cognition/communication screen (extrapyramidal localisation)"],
+ management:"Function, independence and participation goals in the person's own environment: cueing strategies for gait, balance and coordination work, flexibility, stamina and strength and speed, fatigue and psychosocial burden addressed, feedback matched to cognition and preference. Coordinate with neurology — rehab complements, never replaces, medical management."},
+
+{id:"ms", name:"Multiple sclerosis — relapse / progression cues", cat:"Neurological",
+ region:/brain|central|multi|balance|peripheral/, base:4,
+ rules:[
+  [function(H){return H.f("relapsingEpisodes");},38,"Episodes separated in time/space (e.g. optic neuritis, prior focal weakness)"],
+  [function(H){return H.age!=null&&H.age>=20&&H.age<=50&&H.f("visualLoss");},14,"Visual episode in a younger adult"],
+  [function(H){return H.f("coordinationLoss")&&H.f("gaitDisturbance");},14,"Coordination and gait involvement"]],
+ against:[
+  [function(H){return H.sudden&&(H.f("speechDisturbance")||H.f("facialDroop"));},16,"Hyperacute focal deficit — stroke pathway first, whatever the background"]],
+ tests:["Neurology referral (urgency by tempo); MRI and relapse assessment are medical decisions","Screen function across coordination, flexibility, stamina, strength and speed, plus sensation, tone, cognition and fatigue"],
+ management:"After medical assessment: function/participation-focused rehabilitation, fatigue management, balance/coordination and stamina work, motor-learning strategies matched to cognition; plan around relapses and reassess goals regularly."},
+
+{id:"peripheralNeuropathy", name:"Peripheral neuropathy", cat:"Neurological — peripheral",
+ region:/peripheral|multi|ankle|foot|wrist|hand/, base:6,
+ rules:[
+  [function(H){return H.f("stockingGlove");},40,"Symmetrical stocking-glove numbness"],
+  [function(H){return H.f("diabetes");},14,"Diabetes — commonest cause to screen"],
+  [function(H){return H.gradual;},8,"Gradual onset"]],
+ against:[
+  [function(H){return H.f("medianParaesthesia")&&H.f("nightHandSymptoms")&&!H.f("stockingGlove");},16,"Median-distribution night pattern fits carpal tunnel better"]],
+ tests:["Medical referral for cause-finding (glucose, B12, thyroid, medications, alcohol) per local pathway","Foot-risk screen: sensation (monofilament), skin, footwear, balance"],
+ management:"Cause treated medically; physio role is balance, strength, gait safety, foot care education and falls prevention, with function/participation goals."},
+
+{id:"bppv", name:"Benign paroxysmal positional vertigo (BPPV)", cat:"Neurological — vestibular",
+ region:/balance|vestibular|brain|multi/, base:6,
+ rules:[
+  [function(H){return H.f("positionalVertigo");},42,"Brief vertigo triggered by head position change"],
+  [function(H){return H.pos(/dix[- ]?hallpike (positive|\+ve)/);},20,"Dix–Hallpike positive"]],
+ against:[
+  [function(H){return H.f("diplopia")||H.f("visualLoss")||H.f("speechDisturbance");},30,"Diplopia/visual/speech features — posterior-circulation cause must be excluded first"],
+  [function(H){return H.f("gaitDisturbance")&&H.f("vertigo");},16,"Gait ataxia with vertigo raises central concern"]],
+ tests:["Dix–Hallpike (and supine roll) if no central features; HINTS only if trained","Ask directly about diplopia, dysarthria, weakness, numbness with every vertigo presentation"],
+ management:"Canalith repositioning (e.g. Epley) where appropriate and safe, vestibular habituation, falls advice — only after central causes are screened out."},
+
+{id:"viscerogenic", name:"Viscerogenic / systemic referral pattern (GI, hepatic-biliary, urogenital, pulmonary)", cat:"Internal medicine — viscerogenic", visc:true,
+ region:/abdomen|lumbar|shoulder|chest|general|thoracic|multi|hip/, base:4,
+ rules:[
+  [function(H){return H.painPattern.length>=2;},26,"Two or more visceral pain-pattern answers"],
+  [function(H){return H.f("nonMechanical");},16,"Pain unchanged by position, movement, or palpation"],
+  [function(H){return H.f("constantPain");},14,"Constant or wave-like pain regardless of activity"],
+  [function(H){return H.f("mealRelated")||H.f("abdominalSymptoms");},18,"Pain related to meals / bowel habit, or abdominal symptoms"],
+  [function(H){return H.f("jaundice");},22,"Jaundice / hepatic-biliary features"],
+  [function(H){return H.f("urinarySymptoms");},16,"Urinary symptoms accompanying the pain"],
+  [function(H){return H.f("fever")&&(H.f("backPain")||H.f("abdominalSymptoms"));},18,"Fever with back/abdominal pain — infection screen"],
+  [function(H){return H.systemsTotal>=3;},14,"Multiple positive system-screen items"],
+  [function(H){return H.f("weightLoss")&&H.f("unrelentingNightPain");},18,"Weight loss with unrelenting night pain"]],
+ against:[
+  [function(H){return H.painPattern.length===0&&H.systemsTotal===0&&H.redFlags.length===0;},16,"Clean visceral pain-pattern and systems screens"]],
+ tests:["Complete the pain-pattern, systems and region screening and document positives","Medical referral threshold is low when visceral pattern + system positives combine; vitals and urinalysis are medical-team decisions"],
+ management:"Medical assessment/referral before or alongside any physio treatment, urgency set by the specific system findings. Do not treat as mechanical MSK pain until visceral sources are addressed."},
+
+{id:"inflammatory", name:"Inflammatory / systemic rheumatic pattern", cat:"Internal medicine / MSK",
+ region:/multi|general|lumbar|hip|knee|shoulder/, base:3,
+ rules:[
+  [function(H){return H.f("prolongedMorningStiffness");},26,"Morning stiffness lasting over 1 hour"],
+  [function(H){return H.f("multiJointSwelling");},26,"Several joints painful and swollen"],
+  [function(H){return H.sysCount("Immunologic")>=2;},18,"Multiple immunologic system-screen positives"]],
+ against:[],
+ tests:["Medical/rheumatology referral for inflammatory markers and diagnosis","Screen skin, eyes, bowel, and family history (systems review)"],
+ management:"Medical management leads; physio supports function, graded activity and joint protection once assessed. Avoid aggressive manual therapy on acutely inflamed joints."},
+
+{id:"fracture", name:"Fracture / significant trauma", cat:"MSK — urgent",
+ region:/multi|shoulder|elbow|wrist|hand|hip|knee|ankle|foot|lumbar|cervical|thoracic/, base:3,
+ rules:[
+  [function(H){return H.f("trauma")&&H.f("unableToWeightBear");},34,"Significant trauma and unable to weight-bear"],
+  [function(H){return H.f("trauma");},20,"Significant trauma / suspected fracture flagged"],
+  [function(H){return H.pos(/fall in (an )?(older|elderly)|osteoporosis.{0,30}(fall|pain)|fragility fracture/);},20,"Fall in an older/osteoporotic patient"]],
+ against:[],
+ tests:["Apply Ottawa rules (ankle/foot/knee) and local imaging pathways; neurovascular check","Do not mobilise/manipulate until fracture is excluded"],
+ management:"Urgent medical/imaging assessment first; rehabilitation begins after fracture management is decided."}
+];
+
+function analyzeCase(input){
+  var H = buildContext(input);
+  var F = H.flags;
+
+  /* ---- Emergency rules dominate scoring ---- */
+  var emergencies = [];
+  if(F.exertionalPain && (H.regionIs(/shoulder|chest|arm|thoracic|general|multi/) || F.chestPain || F.shoulderPain))
+    emergencies.push({id:"cardiac", reason:"Exertional shoulder/arm/chest pain easing with rest is cardiac ischaemia until proven otherwise."});
+  else if(F.chestPain && (F.breathlessness || F.sweatingNausea || F.exertionalPain))
+    emergencies.push({id:"cardiac", reason:"Chest pain with breathlessness/sweating is a cardiac emergency pattern."});
+  else if(F.chestPain && !F.palpationReproduces)
+    emergencies.push({id:"cardiac", reason:"Chest pain/pressure not clearly reproduced by palpation or movement must be medically assessed as an emergency."});
+  if(F.blueLips || F.severeBreathlessness || (F.breathlessness && F.chestPain))
+    emergencies.push({id:"cardiac", reason:"Severe/sudden breathlessness or blue lips (cyanosis) needs emergency medical assessment."});
+  if((H.sudden && (F.suddenFocalWeakness || F.speechDisturbance || F.facialDroop)) || F.thunderclap ||
+     H.redFlags.indexOf("Sudden weakness or facial droop")>=0 || H.redFlags.indexOf("Speech disturbance")>=0)
+    emergencies.push({id:"stroke", reason:"Sudden focal neurology / speech disturbance / thunderclap headache — time-critical stroke pathway."});
+  if((F.saddleNumbness && F.bladderBowelChange) || (F.saddleNumbness && F.bilateralLegSymptoms) || (F.bladderBowelChange && F.bilateralLegSymptoms))
+    emergencies.push({id:"caudaEquina", reason:"Saddle anaesthesia and/or bladder-bowel change with bilateral leg features — cauda equina until excluded by MRI."});
+  if(F.rapidProgression && (F.progressiveWeakness || F.suddenFocalWeakness))
+    emergencies.push({id:"stroke", reason:"Rapidly progressive weakness needs emergency medical assessment."});
+  if(F.seizure || F.syncope && F.chestPain || F.haemoptysis || F.giBleeding || F.severeAbdominalPain)
+    emergencies.push({id:"viscerogenic", reason:"Seizure / collapse with chest pain / coughing blood / GI bleeding / severe abdominal pain — emergency medical assessment."});
+  var isEmergency = emergencies.length>0;
+  var emergencyIds = emergencies.map(function(e){return e.id;});
+
+  /* ---- Score every condition ---- */
+  var allScored = CONDITIONS.map(function(c){
+    var pts = c.base, fits = [], against = [], maxRule = 0;
+    var regionMatch = c.region.test((H.region||"").toLowerCase());
+    if(regionMatch) pts += 16;
+    else if(!c.visc && !c.emergency) pts -= 22;
+    c.rules.forEach(function(r){ if(r[0](H)){ pts += r[1]; fits.push(r[2]); if(r[1]>maxRule) maxRule = r[1]; } });
+    (c.against||[]).forEach(function(r){ if(r[0](H)){ pts -= r[1]; against.push(r[2]); } });
+    if(emergencyIds.indexOf(c.id)>=0){ pts = Math.max(pts, 96); maxRule = 99; }
+    if(isEmergency && c.id==="strokeMimic" && emergencyIds.indexOf("stroke")>=0){ pts = Math.max(pts, 34); maxRule = 99; if(!fits.length) fits.push("Kept in view alongside — never instead of — the emergency stroke pathway"); }
+    if(isEmergency && c.id==="posteriorTIA" && emergencyIds.indexOf("stroke")>=0){ pts = Math.max(pts, 30); maxRule = 99; if(!fits.length) fits.push("Posterior-circulation event remains possible until imaging"); }
+    return {id:c.id, name:c.name, cat:c.cat, visc:!!c.visc, pts:pts, fits:fits, against:against,
+            tests:c.tests, management:c.management, maxRule:maxRule,
+            regionMatch:regionMatch, emergency:!!c.emergency};
+  });
+  var scored = allScored.filter(function(d){ return d.pts>=20 && d.fits.length>0 && d.maxRule>=14; })
+    .sort(function(a,b){ return b.pts-a.pts; });
+  /* Region-typical alternatives to exclude, so a clear case still shows a ranked list.
+     Never in emergencies, and never viscerogenic/emergency conditions as casual fillers. */
+  if(!isEmergency && scored.length<4){
+    var have = {}; scored.forEach(function(d){ have[d.id]=true; });
+    allScored.filter(function(d){ return !have[d.id] && d.regionMatch && !d.visc && !d.emergency && d.id!=="fracture" && d.id!=="inflammatory"; })
+      .sort(function(a,b){ return b.pts-a.pts; })
+      .slice(0, 4-scored.length)
+      .forEach(function(d){
+        d.fits = ["No supporting features entered yet — region-typical alternative to actively exclude on examination"];
+        d.pts = Math.min(d.pts, 26);
+        scored.push(d);
+      });
+  }
+
+  /* emergency condition(s) pinned first, in trigger order */
+  if(isEmergency){
+    scored.sort(function(a,b){
+      var ai = emergencyIds.indexOf(a.id), bi = emergencyIds.indexOf(b.id);
+      if(ai>=0 && bi>=0) return ai-bi;
+      if(ai>=0) return -1; if(bi>=0) return 1;
+      return b.pts-a.pts;
+    });
+  }
+  var top = scored.slice(0,6);
+  var maxPts = top.length ? Math.max(top[0].pts,1) : 1;
+  top.forEach(function(d){
+    d.score = Math.max(5, Math.min(96, Math.round(d.pts/maxPts*92)));
+    d.likelihood = (emergencyIds.indexOf(d.id)>=0 || d.pts>=58) ? "High" : (d.pts>=36 ? "Moderate" : "Low");
+    if(d.against.length===0) d.against = ["No strong opposing features in the information entered — confirm with examination"];
+    if(isEmergency && emergencyIds.indexOf(d.id)<0)
+      d.management = "Deferred — emergency medical assessment and referral come first; no rehabilitation plan until the emergency is excluded or treated.";
+    if(!isEmergency && d.id==="stroke")
+      d.management = "Not the leading pattern on entered information, but if focal symptoms recur or progress, use the emergency stroke pathway immediately; otherwise urgent same-day medical assessment.";
+    if(!isEmergency && d.id==="caudaEquina")
+      d.management = "No saddle/bladder features entered, so this is a safety differential only: re-screen at every visit and escalate to the emergency MRI pathway immediately if saddle numbness or bladder/bowel change appears.";
+  });
+
+  /* ---- Urgency ---- */
+  var urgency = "Routine", urgentReasons = [];
+  if(!isEmergency){
+    if(F.vertigoDiplopia || (F.transientEpisode && (F.vertigo||F.diplopia||F.visualLoss||F.speechDisturbance)))
+      urgentReasons.push("Transient posterior-circulation symptoms — same-day TIA pathway.");
+    if(F.bilateralHandSymptoms && F.gaitDisturbance) urgentReasons.push("Bilateral hand symptoms with gait disturbance — possible cervical myelopathy, urgent spinal referral.");
+    if(F.saddleNumbness || F.bladderBowelChange) urgentReasons.push("Saddle numbness or bladder/bowel change — same-day emergency/spinal assessment for cauda equina.");
+    if(F.progressiveWeakness || F.footDrop) urgentReasons.push("Progressive neurological deficit / foot drop — urgent medical referral.");
+    if(F.fever && (F.backPain || H.regionIs(/lumbar|cervical|thoracic/))) urgentReasons.push("Fever with spinal pain — exclude spinal infection urgently.");
+    if(F.cancerHistory && (F.weightLoss || F.unrelentingNightPain)) urgentReasons.push("Cancer history with weight loss / unrelenting night pain — urgent medical review.");
+    if(F.trauma && F.unableToWeightBear) urgentReasons.push("Significant trauma, unable to weight-bear — urgent imaging assessment.");
+    if(F.fever && F.kneeSwelling) urgentReasons.push("Hot swollen joint with fever — exclude septic arthritis urgently.");
+    if(top.length && top[0].visc && top[0].pts>=44) urgentReasons.push("Viscerogenic pattern leads the differentials — medical assessment before physio treatment.");
+    if(urgentReasons.length) urgency = "Urgent";
+  } else urgency = "Emergency";
+
+  /* ---- Narrative pieces ---- */
+  var complaint = (input.complaint||"").trim();
+  var summary;
+  if(isEmergency){
+    summary = "Emergency pattern detected. " + emergencies.map(function(e){return e.reason;}).join(" ") +
+      " Stop routine physiotherapy assessment, follow your local emergency pathway now, and document times and findings. The ranked list below keeps the emergency cause first; rehabilitation is deferred.";
+  } else if(top.length){
+    summary = "For this " + (H.age!=null ? H.age+"-year-old " : "") + "presentation (" + esc(H.region) + (complaint ? ": “"+complaint+"”" : "") +
+      "), the structured answers point most strongly to " + top[0].name.toLowerCase() +
+      (top[1] ? ", with " + top[1].name.toLowerCase() + " as the main alternative to exclude" : "") +
+      ". Scores are relative rule-based match weights from the features entered — not probabilities and not a diagnosis. Confirm or refute each differential with the examination clusters listed.";
+  } else {
+    summary = "Not enough structured features were entered to rank differentials reliably. Add the chief complaint in the patient's words, tick the screening answers that apply, and select examination findings in Step 4 — then re-run. Red-flag screening still applies in full.";
+  }
+
+  var redFlagAssessment;
+  if(H.redFlags.length){
+    redFlagAssessment = H.redFlags.length + " red flag(s) ticked: " + H.redFlags.join("; ") + ". " +
+      (isEmergency ? "At least one forms part of an emergency pattern — emergency referral dominates this assessment."
+       : urgency==="Urgent" ? "These drive the Urgent rating and the referral thresholds below."
+       : "None currently forms an emergency pattern, but each must be actively excluded and safety-netted.");
+  } else {
+    redFlagAssessment = "No red flags ticked. That lowers — but does not remove — the probability of serious pathology: re-screen if the pattern changes, fails to improve as expected, or new systemic/neurological features appear.";
+  }
+
+  var viscCount = H.painPattern.length;
+  var viscerogenicAssessment;
+  if(viscCount===0 && H.systemsTotal===0){
+    viscerogenicAssessment = "The pain-pattern and systems screen is clean on the answers entered: no visceral pain-pattern answers and no positive system items. A mechanical/neuromuscular source is more likely, provided the history was asked in full.";
+  } else {
+    viscerogenicAssessment = viscCount + " visceral pain-pattern answer(s) and " + H.systemsTotal +
+      " positive system-screen item(s)" + (H.regionChecks.length ? ", plus " + H.regionChecks.length + " region-screen positive(s)" : "") +
+      ". Each positive moves probability away from a purely local MSK source toward viscerogenic/systemic referral and lowers the medical-referral threshold — weigh the viscerogenic differential explicitly before treating locally.";
+  }
+
+  var nextSteps, referralGuidance, referralThresholds, safetyNetting;
+  if(isEmergency){
+    nextSteps = ["Stop and escalate now via your local emergency pathway (emergency department / stroke / spinal / cardiac route as applicable).",
+      "Record exact time of onset / last known well, current deficits or symptoms, vitals if trained, and hand over in writing.",
+      "Do not perform manual therapy, exercise testing, or provocative special tests to 'rule out' the emergency.",
+      "Keep the patient supervised and nil-by-mouth only if the emergency service advises it; follow dispatcher/local protocol."];
+    referralGuidance = "Emergency referral immediately — this presentation is outside physiotherapy scope until medically assessed. If in doubt between urgent and emergency, choose emergency.";
+    referralThresholds = ["Already met — refer now, do not watch and wait.","Any deterioration en route (consciousness, breathing, weakness, speech) — call emergency services immediately."];
+    safetyNetting = "Tell the patient and family exactly why emergency assessment is needed today, what service to attend, and to call emergency services immediately if symptoms worsen or recur.";
+  } else if(urgency==="Urgent"){
+    nextSteps = ["Arrange urgent medical referral today / within the local urgent pathway timeframe — " + urgentReasons.join(" "),
+      "Complete and document a focused neurological/systemic screen so change can be detected.",
+      "Begin only gentle, symptom-limited activity advice until medical assessment; defer provocative treatment.",
+      "Agree a review point: if referral is delayed and symptoms progress, escalate to emergency."];
+    referralGuidance = "Urgent medical referral (same-day TIA/spinal/medical pathway as applicable). Physiotherapy continues only alongside, never instead of, that referral.";
+    referralThresholds = ["Any sudden weakness, speech change, facial droop, visual loss, saddle numbness, or bladder/bowel change → emergency pathway immediately.",
+      "Progressive weakness, fever with spinal pain, or uncontrolled pain → escalate the same day.",
+      "Failure to improve as expected within the agreed timeframe → re-screen and re-refer."];
+    safetyNetting = "Give explicit return precautions: sudden weakness/speech/vision change, saddle numbness, bladder or bowel change, fever, chest pain, or breathlessness mean emergency care immediately — day or night.";
+  } else {
+    nextSteps = ["Confirm the leading differential with the examination cluster listed under it; record negatives as well as positives.",
+      "Start the phase-based management hint for the leading differential and set a measurable functional goal.",
+      "Reassess against that goal at the agreed interval; if progress stalls or the pattern changes, re-screen and re-rank.",
+      "Document the screening answers so a colleague can see what was excluded."];
+    referralGuidance = "Routine physiotherapy management is reasonable on the information entered, with the thresholds below. Refer non-urgently if the leading differential needs imaging, injection, surgical opinion, or medical co-management.";
+    referralThresholds = ["New red flag, progressive neurology, or systemic features → urgent/emergency referral per pattern.",
+      "No meaningful improvement after a fair trial of phase-based rehab → medical review / imaging discussion.",
+      "Diagnostic uncertainty that changes management → refer rather than guess."];
+    safetyNetting = "Advise the patient to seek urgent care for: new weakness or numbness (especially saddle area), bladder/bowel change, fever, unexplained weight loss, chest pain, breathlessness, or pain that becomes constant and unrelenting at night.";
+  }
+
+  var showCTS = H.regionIs(/wrist|hand|peripheral/) || F.carpalTunnelMention || (top.length && top.some(function(d){return d.id==="cts";}));
+  var showLBP = H.regionIs(/lumbar/) || F.backPain || top.some(function(d){return d.id==="nslbp"||d.id==="lumbarRadiculopathy";});
+
+  return {
+    urgency:urgency, isEmergency:isEmergency, emergencyReasons:emergencies.map(function(e){return e.reason;}),
+    urgentReasons:urgentReasons, summary:summary, redFlagAssessment:redFlagAssessment,
+    viscerogenicAssessment:viscerogenicAssessment, differentials:top,
+    nextSteps:nextSteps, referralGuidance:referralGuidance, referralThresholds:referralThresholds,
+    safetyNetting:safetyNetting, showCTS:showCTS, showLBP:showLBP,
+    screeningCount:H.screeningCount, redFlagCount:H.redFlags.length
+  };
+}
+
+/* ---------- UI ---------- */
+var state = null, currentView = "assess", lastResult = null;
+function freshState(){
+  return {step:1, age:"", sex:"", domain:"MSK", region:"Lumbar spine / SIJ", complaint:"",
+    onset:"", duration:"", mechanism:"", painCharacter:"", severity:5, painPatternText:"",
+    aggravating:"", relieving:"", pastHistory:"", medications:"",
+    redFlags:[], painPattern:[], systems:{}, regionChecks:[], neuro:"", exam:"", specialTests:"", notes:"",
+    findings:[], error:""};
+}
+function $(id){ return document.getElementById(id); }
+function screeningCountOf(s){
+  return s.painPattern.length + s.regionChecks.length +
+    Object.keys(s.systems).reduce(function(n,k){return n+(s.systems[k]||[]).length;},0);
+}
+function toggleIn(arr, v){ var i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else arr.push(v); }
+
+function privacyNotice(){
+  return '<div class="notice" role="note"><b>Public version — nothing is saved.</b> ' +
+    'Anyone with the link can run an assessment. Everything you enter stays in this browser tab only: it is not saved, transmitted, or shared, and reloading the page clears it. ' +
+    '<b>Do not enter patient-identifying information</b> (no names, IDs, phone numbers, or exact dates of birth) — age, sex, and clinical features are enough.' +
+    '<ul><li>Structured <b>rule-based</b> decision support — not live AI, not a literature search, not a definitive diagnosis.</li>' +
+    '<li>It does not replace clinical judgement or urgent medical assessment. Emergency patterns override everything else.</li></ul></div>';
+}
+function guidanceCardsHTML(showCTS, showLBP){
+  var h = "";
+  if(showCTS) h += '<div class="callout teal"><h3>📘 '+esc(CTS_GUIDANCE.title)+'</h3>' +
+    '<p><strong>Test battery:</strong> '+esc(CTS_GUIDANCE.battery)+'</p>' +
+    '<p><strong>First-line care:</strong> '+esc(CTS_GUIDANCE.firstLine)+'</p></div>';
+  if(showLBP) h += '<div class="callout teal"><h3>📘 '+esc(LBP_GUIDANCE.title)+'</h3><ul>' +
+    LBP_GUIDANCE.points.map(function(p){return "<li>"+esc(p)+"</li>";}).join("") + '</ul></div>';
+  return h;
+}
+function clinicalGuidanceHTML(domain, region){
+  var h = "";
+  var limbRegion = /shoulder|elbow|wrist|hand|hip|groin|knee|ankle|foot/i.test(region||"");
+  if(domain==="MSK" || domain==="Mixed"){
+    if(limbRegion) h += '<div class="callout"><h3><span class="pill tag">EXAMINATION</span> Special tests — think in clusters</h3>' +
+      '<p>After the history and basic examination, pick a small cluster of '+esc((region||"").toLowerCase())+' tests that each test a different structure or movement. Read positives and negatives as shifting the probability of each differential — no single test confirms or excludes a diagnosis by itself, and some familiar tests add little.</p>' + '<p class="small dim">Cross-check test choices and thresholds against current local guidance.</p></div>';
+    h += '<div class="callout"><h3><span class="pill tag">REHABILITATION</span> Plan by phase, individualise the programme</h3>' +
+      '<p>Management hints are framed by rehabilitation phase — settle and protect first, then restore movement and strength, then return to function — built around education and progressive therapeutic exercise, with manual therapy or modalities only as adjuncts where appropriate and clear criteria for progressing or reassessing.</p>' + '<p class="small dim">Rehabilitation planning never overrides red flags, referral decisions, or current local guidance.</p></div>';
+  }
+  if(domain==="Neurological" || domain==="Mixed"){
+    h += '<div class="callout"><h3><span class="pill tag">LOCALISE FIRST</span> Brief neuro screen — where is the lesion?</h3>' +
+      '<p>Before naming a cause, localise: peripheral nerve, root/plexus, spinal cord, brainstem, cerebellum, or cerebral hemisphere? Screen motor pattern, sensation, reflexes, coordination, gait, cranial nerves, speech and cognition, and read the pattern as a whole. Findings that do not yet localise still need appropriate medical assessment — never dismiss them.</p>' + '<p class="small dim">A brief screen is not a substitute for a full neurological examination when findings are abnormal or unclear.</p></div>';
+    h += '<div class="callout red"><h3>⏱ Sudden focal neurology = stroke pathway first</h3>' +
+      '<p>Sudden weakness of face/arm/leg, speech disturbance, acute visual loss or double vision, severe sudden headache, reduced consciousness, or rapidly progressive neurology: urgent/emergency medical referral and the time-critical stroke pathway — not routine physio assessment or watchful waiting. Keep mimics (migraine, seizure, functional symptoms, metabolic causes) in the differential only alongside, never instead of, that referral.</p>' + '</div>';
+    h += '<div class="callout"><h3><span class="pill tag">NEUROREHAB</span> Function, independence, participation</h3>' +
+      '<p>Once medical screening/referral is settled, management hints target function in the person\'s own environment, planned around coordination/balance, flexibility, stamina, strength and speed, sensation, tone, cognition/communication, fatigue and psychosocial burden — with feedback and motor-learning strategies matched to cognitive ability and preference.</p>' + '</div>';
+  }
+  return h;
+}
+
+function railHTML(){
+  var s = state;
+  var h = '<aside class="card rail" aria-label="Assessment so far"><p class="step-label">Assessment so far</p>' +
+    '<p><strong>'+(s.age?esc(s.age)+"-year-old":"Age not entered")+(s.sex?" · "+esc(s.sex):"")+'</strong></p>' +
+    '<p class="small">'+(s.complaint?esc(s.complaint):'<span class="dim">Chief complaint will appear here…</span>')+'</p><dl>' +
+    '<div class="kv"><dt>Domain</dt><dd>'+esc(s.domain)+'</dd></div>' +
+    '<div class="kv"><dt>Region</dt><dd>'+esc(s.region)+'</dd></div>' +
+    '<div class="kv"><dt>Pain</dt><dd>'+s.severity+'/10</dd></div>' +
+    '<div class="kv"><dt>Red flags</dt><dd>'+(s.redFlags.length?s.redFlags.length:"None ticked")+'</dd></div>' +
+    '<div class="kv"><dt>Screening positives</dt><dd>'+(screeningCountOf(s)||"None yet")+'</dd></div>' +
+    '<div class="kv"><dt>Findings selected</dt><dd>'+(s.findings.length||"None yet")+'</dd></div></dl>';
+  if(s.redFlags.length) h += '<ul class="flaglist">'+s.redFlags.map(function(f){return "<li>🚩 "+esc(f)+"</li>";}).join("")+"</ul>";
+  h += '<p class="small dim" style="margin-top:12px">Tip: specifics beat length — distribution of symptoms, exact aggravating movements, exertional pattern, and neuro findings change the ranking most. Record negatives too (e.g. “lag sign negative”).</p>' +
+    '<button type="button" class="btn secondary" data-action="reset" style="margin-top:8px">↺ Reset / new assessment</button></aside>';
+  return h;
+}
+
+function field(label, inner, hint){
+  return '<label class="field"><span>'+label+'</span>'+inner+(hint?'<span class="small dim" style="display:block;margin-top:4px;font-weight:400">'+hint+'</span>':"")+'</label>';
+}
+function textInput(name, value, ph, type){
+  return '<input type="'+(type||"text")+'" data-field="'+name+'" value="'+esc(value)+'" placeholder="'+esc(ph||"")+'" aria-label="'+esc(name)+'">';
+}
+function textArea(name, value, ph, rows){
+  return '<textarea data-field="'+name+'" rows="'+(rows||3)+'" placeholder="'+esc(ph||"")+'" aria-label="'+esc(name)+'">'+esc(value)+'</textarea>';
+}
+function checkRow(kind, value, label, sub, checked, red){
+  return '<label class="check'+(red?" red":"")+'"><input type="checkbox" data-check="'+kind+'" value="'+esc(value)+'"'+(checked?" checked":"")+' aria-label="'+esc(label)+'">' +
+    '<span>'+esc(label)+(sub?'<small>'+esc(sub)+'</small>':"")+'</span></label>';
+}
+
+function stepHTML(){
+  var s = state, h = "";
+  if(s.step===1){
+    h += '<div class="row">' +
+      field("Age (years)", textInput("age", s.age, "e.g. 45", "number")) +
+      field("Sex", '<select data-field="sex" aria-label="Sex"><option value="">—</option>'+["Female","Male","Other"].map(function(o){return '<option'+(s.sex===o?" selected":"")+'>'+o+"</option>";}).join("")+"</select>") +
+      "</div>";
+    h += '<p style="font-weight:500;font-size:14px;margin-bottom:6px">Domain *</p><div class="domain-grid" role="group" aria-label="Domain">' +
+      [["MSK","Musculoskeletal"],["Neurological","Neuro & vestibular"],["Internal Medicine","Visceral / systemic"],["Mixed","Overlapping systems"]].map(function(d){
+        return '<button type="button" data-domain="'+d[0]+'" aria-pressed="'+(s.domain===d[0])+'">'+d[0]+"<small>"+d[1]+"</small></button>";
+      }).join("") + "</div>";
+    h += field("Chief complaint * — in the patient's own words where possible",
+      textArea("complaint", s.complaint, "e.g. Lateral shoulder pain for 3 months, worse lifting the arm overhead…", 3),
+      "No names or identifiers — clinical features only.");
+    h += field("Body region *", '<select data-field="region" aria-label="Body region">' +
+      BODY_REGIONS[s.domain].map(function(r){return '<option'+(s.region===r?" selected":"")+">"+esc(r)+"</option>";}).join("") + "</select>");
+  }
+  if(s.step===2){
+    h += '<div class="row">' +
+      field("Onset", '<select data-field="onset" aria-label="Onset"><option value="">—</option>' +
+        ["Sudden (minutes–hours)","Acute (days)","Gradual / insidious","Traumatic","Recurrent episodes"].map(function(o){return '<option'+(s.onset===o?" selected":"")+">"+o+"</option>";}).join("")+"</select>") +
+      field("Duration", textInput("duration", s.duration, "e.g. 3 weeks, 6 months")) + "</div>";
+    h += field("Mechanism / how it started", textArea("mechanism", s.mechanism, "Trauma, lifting, fall, no clear cause, post-viral…", 2));
+    h += '<div class="row">' +
+      field("Pain character", textInput("painCharacter", s.painCharacter, "Sharp, dull, burning, pins & needles…")) +
+      field("Pain pattern (24-hour behaviour)", textInput("painPatternText", s.painPatternText, "Morning stiffness 30 min, night pain, constant vs intermittent…")) + "</div>";
+    h += '<label class="field"><span>Pain severity — <span id="sev-val">'+s.severity+'</span>/10</span>' +
+      '<input type="range" min="0" max="10" step="1" data-field="severity" value="'+s.severity+'" aria-label="Pain severity" style="width:100%;accent-color:var(--accent)">' +
+      '<span class="small dim" style="display:flex;justify-content:space-between;font-weight:400"><span>0 — none</span><span>10 — worst</span></span></label>';
+    h += '<div class="row">' +
+      field("Aggravating factors", textArea("aggravating", s.aggravating, "Sitting, bending, overhead reach, exertion / walking…", 2)) +
+      field("Relieving factors", textArea("relieving", s.relieving, "Rest, walking, heat, medication…", 2)) + "</div>";
+    h += '<div class="row">' +
+      field("Past medical history", textArea("pastHistory", s.pastHistory, "Diabetes, cancer, OA, previous episodes, surgery…", 2)) +
+      field("Medications", textArea("medications", s.medications, "Anticoagulants, steroids, analgesia…", 2)) + "</div>";
+  }
+  if(s.step===3){
+    var flags = RED_FLAGS_BY_DOMAIN[s.domain] || ALL_RED_FLAGS;
+    var others = ALL_RED_FLAGS.filter(function(f){return flags.indexOf(f)<0;});
+    h += '<div class="panel'+(s.redFlags.length?" alert":"")+'"><h3>🚩 Red-flag screening — tick all that apply</h3>' +
+      '<p class="small dim">Screen every case, even when the presentation looks mechanical. Ticked flags drive urgency and referral.</p>' +
+      flags.map(function(f){return checkRow("redFlags", f, f, "", s.redFlags.indexOf(f)>=0, true);}).join("") +
+      '<details class="sys"><summary>Show flags from other domains</summary><div class="inner">' +
+      others.map(function(f){return checkRow("redFlags", f, f, "", s.redFlags.indexOf(f)>=0, true);}).join("") +
+      "</div></details>" +
+      (s.redFlags.length?'<p class="small"><strong>'+s.redFlags.length+' flag(s) selected</strong> — analysis will prioritise exclusion / referral for these.</p>':"") + "</div>";
+
+    h += '<div class="panel"><h3>🩺 Screening interview — is this pain mechanical or visceral? <span class="dim" style="font-weight:400">(Clinical screening)</span></h3>' +
+      '<p class="small dim">Ask each question. Tick every “yes” — each one points away from a purely mechanical MSK source toward pain referred from internal organs or a systemic cause.</p>' +
+      PAIN_PATTERN_QUESTIONS.map(function(item){return checkRow("painPattern", item.q, item.q, item.pointsTo, s.painPattern.indexOf(item.q)>=0, false);}).join("") +
+      (s.painPattern.length?'<p class="small"><strong>'+s.painPattern.length+' visceral-pattern answer(s)</strong> — viscerogenic sources and referral will be weighed before settling on a local MSK diagnosis.</p>':"") + "</div>";
+
+    h += '<div class="panel"><h3>🧬 System-by-system screen <span class="dim" style="font-weight:400">(Clinical screening)</span></h3>' +
+      '<p class="small dim">Open each system and tick anything present. Positives strengthen the internal-medicine screen and lower the referral threshold.</p>' +
+      Object.keys(SYSTEMS_SCREENING).map(function(sys){
+        var ticked = s.systems[sys]||[];
+        return '<details class="sys"'+(ticked.length?" open":"")+'><summary>'+esc(sys) +
+          (ticked.length?' <span class="pill amber">'+ticked.length+" positive</span>":"") + '</summary><div class="inner">' +
+          SYSTEMS_SCREENING[sys].map(function(item){
+            return '<label class="check"><input type="checkbox" data-system="'+esc(sys)+'" value="'+esc(item)+'"'+(ticked.indexOf(item)>=0?" checked":"")+' aria-label="'+esc(sys+": "+item)+'"><span>'+esc(item)+"</span></label>";
+          }).join("") + "</div></details>";
+      }).join("") + "</div>";
+
+    var group = regionScreeningGroupFor(s.region);
+    h += '<div class="panel"><h3>📍 Region screen — '+esc(group)+' <span class="dim" style="font-weight:400">(Clinical screening)</span></h3>' +
+      '<p class="small dim">Screening prompts for the selected body region ('+esc(s.region)+'). Tick anything present.</p>' +
+      REGION_SCREENING[group].map(function(item){return checkRow("regionChecks", item, item, "", s.regionChecks.indexOf(item)>=0, false);}).join("") + "</div>";
+
+    h += field("Neurological & systemic symptoms", textArea("neuro", s.neuro, "Weakness, numbness distribution, gait change, dizziness, fever, night sweats, bowel/bladder, saddle sensation…", 3));
+  }
+  if(s.step===4){
+    h += clinicalGuidanceHTML(s.domain, s.region);
+    h += guidanceCardsHTML(/wrist|hand|peripheral/i.test(s.region), /lumbar/i.test(s.region));
+    h += '<div class="panel"><h3>Examination findings present — tap all that apply</h3>' +
+      '<p class="small dim">Structured findings feed the rule-based scoring directly. Free-text boxes below are also read for key patterns (including negatives such as “lag sign negative”).</p>' +
+      FINDING_GROUPS.map(function(g){
+        return '<div class="chip-group"><h4>'+esc(g.group)+'</h4><div class="chips">' +
+          g.items.map(function(it){
+            return '<button type="button" class="chip" data-finding="'+it[0]+'" aria-pressed="'+(s.findings.indexOf(it[0])>=0)+'">'+esc(it[1])+"</button>";
+          }).join("") + "</div></div>";
+      }).join("") + "</div>";
+    h += field("Examination findings (free text)", textArea("exam", s.exam, "Observation, palpation, ROM, strength, neuro exam, vitals (BP, HR, temp, SpO2), gait…", 4));
+    h += field("Special tests already done (+ results)", textArea("specialTests", s.specialTests, "e.g. Painful arc positive, empty can positive, external rotation lag negative; SLR positive left at 40°…", 3));
+    h += field("Clinician notes / your current thinking", textArea("notes", s.notes, "What are you leaning toward? What are you unsure about?", 3));
+    h += '<div class="callout teal"><h3>What happens next</h3><p>Analysis runs entirely in this tab: emergency rules first, then transparent rule-based scoring of your structured answers — ranked differentials with supporting/opposing features, confirmatory test clusters, urgency, referral thresholds, safety-netting, and phase-based management hints only when safe. Nothing is saved or sent anywhere.</p></div>';
+  }
+  return h;
+}
+
+function renderAssess(){
+  var s = state;
+  var titles = ["Patient & complaint","History & pain behaviour","Red flags & systems screening","Examination"];
+  var h = privacyNotice() +
+    '<h1>Guided assessment</h1><p class="dim">Four steps: complaint, history, clinical screening, examination. Domains: musculoskeletal, neurological, internal medicine / mixed.</p>' +
+    '<div class="grid2" style="margin-top:16px"><div class="card">' +
+    '<div class="steps" role="group" aria-label="Assessment progress">' +
+    [1,2,3,4].map(function(n){return '<button type="button" data-step="'+n+'" class="'+(s.step>=n?"done":"")+'" aria-label="Go to step '+n+": "+titles[n-1]+'"></button>';}).join("") + "</div>" +
+    '<p class="step-label">Step '+s.step+" of 4 — "+titles[s.step-1]+"</p>" +
+    (s.error?'<div class="error" role="alert">'+esc(s.error)+"</div>":"") +
+    stepHTML() +
+    '<div class="navrow">' +
+    (s.step>1?'<button type="button" class="btn secondary" data-action="back">← Back</button>':"") +
+    (s.step<4?'<button type="button" class="btn dark grow" data-action="next">Continue →</button>'
+             :'<button type="button" class="btn grow" data-action="analyse">Analyse assessment →</button>') +
+    "</div></div>" +
+    '<div id="rail">'+railHTML()+"</div></div>";
+  $("view-assess").innerHTML = h;
+}
+function refreshRail(){ var r=$("rail"); if(r) r.innerHTML = railHTML(); }
+
+function summaryText(s, r){
+  var lines = [];
+  lines.push("Physio Diagnosis Assistant by Dr Amgad (rule-based decision support, not a diagnosis)");
+  lines.push("Nothing entered was saved or transmitted. No patient identifiers included.");
+  lines.push("");
+  lines.push("Patient: " + (s.age? s.age+" years":"age not entered") + (s.sex? ", "+s.sex:"") + " · " + s.domain + " · " + s.region);
+  lines.push("Chief complaint: " + (s.complaint||"—"));
+  if(s.onset||s.duration) lines.push("Onset/duration: " + [s.onset,s.duration].filter(Boolean).join(" · "));
+  lines.push("Pain: " + s.severity + "/10" + (s.painCharacter? " · "+s.painCharacter:""));
+  if(s.redFlags.length) lines.push("Red flags: " + s.redFlags.join("; "));
+  lines.push("Clinical screening positives: " + screeningCountOf(s));
+  if(s.findings.length) lines.push("Findings: " + s.findings.map(function(f){return FINDING_LABELS[f]||f;}).join("; "));
+  lines.push("");
+  lines.push("URGENCY: " + r.urgency.toUpperCase());
+  lines.push(r.summary.replace(/<[^>]+>/g,""));
+  lines.push("");
+  lines.push("Red-flag assessment: " + r.redFlagAssessment);
+  lines.push("Viscerogenic check: " + r.viscerogenicAssessment);
+  lines.push("");
+  lines.push("RANKED DIFFERENTIALS (relative match score, not probability):");
+  r.differentials.forEach(function(d,i){
+    lines.push((i+1)+". "+d.name+" — "+d.likelihood+" ("+d.score+") ["+d.cat+"]");
+    lines.push("   Fits: "+d.fits.join("; "));
+    lines.push("   Against: "+d.against.join("; "));
+    lines.push("   Do next: "+d.tests.join("; "));
+    lines.push("   Management: "+d.management);
+  });
+  lines.push("");
+  lines.push("Next steps: " + r.nextSteps.join(" "));
+  lines.push("Referral: " + r.referralGuidance);
+  lines.push("Referral thresholds: " + r.referralThresholds.join(" "));
+  lines.push("Safety-netting: " + r.safetyNetting);
+  lines.push("");
+  lines.push("Decision support only — confirm with clinical examination; follow local emergency/referral pathways.");
+  return lines.join("\n");
+}
+
+function renderResults(){
+  var s = state, r = lastResult;
+  if(!r){ $("view-results").innerHTML = '<div class="card"><h2>No analysis yet</h2><p class="dim">Complete the four-step assessment first.</p></div>'; return; }
+  var urgClass = r.urgency==="Emergency" ? "emergency" : (r.urgency==="Urgent" ? "urgent" : "");
+  var urgIcon = r.urgency==="Emergency" ? "🚨" : (r.urgency==="Urgent" ? "⚠️" : "✅");
+  var h = '<div class="urgency '+urgClass+'" role="alert"><p class="big">'+urgIcon+" "+esc(r.urgency.toUpperCase()) +
+    (r.urgency==="Emergency" ? " — emergency medical referral first" : r.urgency==="Urgent" ? " — urgent medical referral" : " — routine pathway on entered information") + "</p>" +
+    '<p style="margin-top:8px">'+r.summary+"</p>" +
+    '<p class="small" style="margin-bottom:0">Rule-based decision support from the features entered — not a definitive diagnosis, not live AI. Scores are relative match weights, not probabilities.</p></div>';
+
+  h += '<div class="grid2 grid2r"><div class="card"><h2>Assessment entered</h2>' +
+    '<p><strong>'+(s.age?esc(s.age)+"-year-old":"Age not entered")+(s.sex?" · "+esc(s.sex):"")+'</strong> <span class="pill">'+esc(s.domain)+'</span> <span class="pill">'+esc(s.region)+"</span></p>" +
+    '<p>'+esc(s.complaint)+"</p><dl>" +
+    (s.onset||s.duration?'<div class="kv" style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;border-bottom:1px dashed var(--border)"><dt class="dim">Onset / duration</dt><dd style="margin:0;font-weight:600;text-align:right">'+esc([s.onset,s.duration].filter(Boolean).join(" · "))+"</dd></div>":"") +
+    '<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;border-bottom:1px dashed var(--border)"><dt class="dim">Pain</dt><dd style="margin:0;font-weight:600">'+s.severity+"/10</dd></div>" +
+    '<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;border-bottom:1px dashed var(--border)"><dt class="dim">Red flags</dt><dd style="margin:0;font-weight:600">'+s.redFlags.length+"</dd></div>" +
+    '<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><dt class="dim">Screening positives</dt><dd style="margin:0;font-weight:600">'+screeningCountOf(s)+"</dd></div></dl>";
+  if(s.redFlags.length) h += '<ul class="flaglist">'+s.redFlags.map(function(f){return "<li>🚩 "+esc(f)+"</li>";}).join("")+"</ul>";
+  if(s.findings.length) h += '<p class="small" style="margin-top:10px"><strong>Findings:</strong> '+s.findings.map(function(f){return esc(FINDING_LABELS[f]||f);}).join("; ")+"</p>";
+  h += '<div class="navrow no-print"><button type="button" class="btn secondary" data-action="edit">← Edit answers</button>' +
+       '<button type="button" class="btn secondary" data-action="reset">↺ New assessment</button></div>' +
+       '<p class="small dim" style="margin-top:12px">Nothing here is saved. Copy the summary below if you need a record in your own notes system (without identifiers), or print this page from your browser.</p></div>';
+
+  h += "<div>" +
+    '<div class="callout red"><h3>Red-flag assessment</h3><p>'+esc(r.redFlagAssessment)+"</p></div>" +
+    '<div class="callout amber"><h3>Viscerogenic pattern check</h3><p>'+esc(r.viscerogenicAssessment)+"</p></div>" +
+    clinicalGuidanceHTML(s.domain, s.region) +
+    guidanceCardsHTML(r.showCTS, r.showLBP) +
+    "<h2 style='margin:18px 0 12px'>Ranked differentials</h2>";
+
+  if(!r.differentials.length)
+    h += '<div class="card"><p><strong>Not enough structured features to rank differentials.</strong></p><p class="dim">Go back and add the complaint details, screening answers, and Step 4 findings, then re-analyse.</p></div>';
+
+  r.differentials.forEach(function(d,i){
+    var likePill = d.likelihood==="High" ? "teal" : (d.likelihood==="Moderate" ? "amber" : "");
+    h += '<article class="diff"><div class="head"><span class="rank">'+(i+1)+'</span><div style="flex:1;min-width:0">' +
+      "<h3>"+esc(d.name)+"</h3>" +
+      '<p style="margin:4px 0 0"><span class="pill '+likePill+'">'+esc(d.likelihood)+" · match "+d.score+'</span> <span class="pill">'+esc(d.cat)+"</span>" +
+      (d.visc?' <span class="pill amber">Viscerogenic / systemic</span>':"") + "</p>" +
+      '<div class="bar" aria-hidden="true"><div style="width:'+d.score+'%"></div></div>' +
+      '<div class="fitgrid"><div><h4 style="color:var(--accent-strong)">Why it fits</h4><ul>' +
+      d.fits.map(function(x){return "<li>✓ "+esc(x)+"</li>";}).join("") + "</ul></div>" +
+      '<div><h4 class="dim">Against / missing</h4><ul>' +
+      d.against.map(function(x){return "<li>— "+esc(x)+"</li>";}).join("") + "</ul></div></div>" +
+      '<div class="nextbox"><strong>Do next to confirm / exclude</strong><ul>' +
+      d.tests.map(function(x){return "<li>"+esc(x)+"</li>";}).join("") + "</ul></div>" +
+      '<p style="margin-top:12px"><strong>Management hint:</strong> '+esc(d.management)+"</p>" +
+      "</div></div></article>";
+  });
+
+  h += '<div class="libgrid" style="margin-top:6px">' +
+    '<div class="card"><h3>Next steps</h3><ol style="margin:8px 0 0;padding-left:20px">' +
+    r.nextSteps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("") + "</ol></div>" +
+    '<div class="card"><h3>Referral guidance</h3><p>'+esc(r.referralGuidance)+"</p>" +
+    "<h3 style='margin-top:14px'>Referral thresholds — refer or escalate if:</h3><ul style='margin:8px 0 0;padding-left:18px'>" +
+    r.referralThresholds.map(function(x){return "<li>"+esc(x)+"</li>";}).join("") + "</ul>" +
+    "<h3 style='margin-top:14px'>Safety-netting</h3><p>"+esc(r.safetyNetting)+"</p></div></div>";
+
+  h += '<div class="card no-print" style="margin-top:16px"><h3>Copyable case summary</h3>' +
+    '<p class="small dim">Contains only what you entered above — check it contains no identifiers before pasting into clinical notes.</p>' +
+    '<label class="sr-only" for="summary-box">Case summary</label>' +
+    '<textarea id="summary-box" class="summary" readonly>'+esc(summaryText(s,r))+"</textarea>" +
+    '<div class="navrow"><button type="button" class="btn" data-action="copy">Copy summary</button>' +
+    '<span id="copy-msg" class="small" role="status" style="align-self:center"></span></div></div>';
+
+  h += '<p class="small dim" style="margin-top:16px">Cross-check all thresholds against current local guidance. Decision support only — confirm with clinical examination and follow local emergency/referral pathways.</p>';
+  h += "</div></div>";
+  $("view-results").innerHTML = h;
+}
+
+function renderLibrary(){
+  var h = '<h1>Red flags &amp; special tests</h1>' +
+    '<div class="callout red" style="margin-top:14px"><h2>🚩 Red flags — never miss</h2>' +
+    '<div class="libgrid" style="margin-top:10px">' +
+    ["MSK","Neurological","Internal Medicine"].map(function(d){
+      return '<div><h3>'+esc(d)+'</h3><ul style="margin:6px 0 0;padding-left:18px;font-size:14px">' +
+        RED_FLAGS_BY_DOMAIN[d].map(function(f){return "<li>"+esc(f)+"</li>";}).join("") + "</ul></div>";
+    }).join("") + "</div>" +
+    '<p style="margin-top:12px">Any cauda equina signs, suspected fracture with neuro compromise, stroke symptoms, exertional chest/shoulder/arm pain easing with rest, or chest pain with breathlessness: stop, do not manipulate, and follow your emergency pathway.</p></div>' +
+
+    "<h2 style='margin:22px 0 6px'>Special tests — quick library by region</h2>" +
+    '<p class="dim">Use these as clusters chosen for the presentation, not as isolated pass/fail tests: each result shifts probability (sensitivity, specificity, likelihood ratios), and no single test is diagnostic on its own. Some familiar tests add little — weak tests should not override the history and basic examination.</p>' +
+    '<div class="libgrid" style="margin-top:14px">' +
+    SPECIAL_TESTS_LIBRARY.map(function(g){
+      return '<div class="card"><h3>'+esc(g.region)+'</h3><ul>' +
+        g.tests.map(function(t){return "<li>"+esc(t)+"</li>";}).join("") + "</ul></div>";
+    }).join("") + "</div>";
+  $("view-library").innerHTML = h;
+}
+
+function showView(v){
+  currentView = v;
+  ["assess","results","library"].forEach(function(k){ $("view-"+k).hidden = (k!==v); });
+  document.querySelectorAll("nav.main button[data-view]").forEach(function(b){
+    if(b.getAttribute("data-view")===v) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+}
+function resetAll(){
+  state = freshState(); lastResult = null;
+  $("nav-results").hidden = true;
+  renderAssess(); showView("assess");
+}
+function runAnalysis(){
+  if(!state.complaint.trim()){
+    state.error = "Describe the chief complaint in the patient's own words where possible (Step 1) — no names or identifiers.";
+    state.step = 1; renderAssess(); showView("assess"); return;
+  }
+  state.error = "";
+  lastResult = analyzeCase(state);
+  $("nav-results").hidden = false;
+  renderResults(); showView("results");
+}
+
+function init(){
+  state = freshState();
+  renderAssess(); renderLibrary(); showView("assess");
+
+  document.querySelectorAll("nav.main button[data-view]").forEach(function(b){
+    b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+  });
+  $("btn-new-top").addEventListener("click", resetAll);
+
+  document.addEventListener("input", function(e){
+    var el = e.target, name = el.getAttribute && el.getAttribute("data-field");
+    if(!name) return;
+    if(name==="severity"){ state.severity = Number(el.value); var sv=$("sev-val"); if(sv) sv.textContent = el.value; }
+    else state[name] = el.value;
+    if(name==="region"){ state.regionChecks = []; }
+    refreshRail();
+  });
+  document.addEventListener("change", function(e){
+    var el = e.target;
+    if(el.getAttribute && el.getAttribute("data-field")==="region"){ state.region = el.value; state.regionChecks=[]; renderAssess(); return; }
+    if(el.getAttribute && el.getAttribute("data-field")==="sex"){ state.sex = el.value; refreshRail(); return; }
+    if(el.getAttribute && el.getAttribute("data-field")==="onset"){ state.onset = el.value; return; }
+    var kind = el.getAttribute && el.getAttribute("data-check");
+    if(kind){ toggleIn(state[kind], el.value); renderAssess(); return; }
+    var sys = el.getAttribute && el.getAttribute("data-system");
+    if(sys){
+      if(!state.systems[sys]) state.systems[sys] = [];
+      toggleIn(state.systems[sys], el.value); renderAssess();
+      document.querySelectorAll("details.sys").forEach(function(d){
+        var sum = d.querySelector("summary");
+        if(sum && sum.textContent.indexOf(sys)===0) d.open = true;
+      });
+    }
+  });
+  document.addEventListener("click", function(e){
+    var el = e.target.closest ? e.target.closest("button") : null;
+    if(!el) return;
+    var domain = el.getAttribute("data-domain");
+    if(domain){
+      state.domain = domain;
+      if(BODY_REGIONS[domain].indexOf(state.region)<0){ state.region = BODY_REGIONS[domain][0]; state.regionChecks=[]; }
+      renderAssess(); return;
+    }
+    var step = el.getAttribute("data-step");
+    if(step){ state.step = Number(step); state.error=""; renderAssess(); window.scrollTo(0,0); return; }
+    var finding = el.getAttribute("data-finding");
+    if(finding){
+      toggleIn(state.findings, finding);
+      el.setAttribute("aria-pressed", state.findings.indexOf(finding)>=0 ? "true" : "false");
+      refreshRail(); return;
+    }
+    var action = el.getAttribute("data-action");
+    if(action==="next"){
+      if(state.step===1 && !state.complaint.trim()){
+        state.error = "Describe the chief complaint in the patient's own words where possible — no names or identifiers.";
+        renderAssess(); return;
+      }
+      state.error=""; state.step = Math.min(4, state.step+1); renderAssess(); window.scrollTo(0,0);
+    }
+    else if(action==="back"){ state.step = Math.max(1, state.step-1); renderAssess(); window.scrollTo(0,0); }
+    else if(action==="analyse") runAnalysis();
+    else if(action==="edit"){ state.step=4; renderAssess(); showView("assess"); }
+    else if(action==="reset") resetAll();
+    else if(action==="copy"){
+      var box = $("summary-box"), msg = $("copy-msg");
+      function done(ok){ if(msg) msg.textContent = ok ? "Copied ✓" : "Select the text and copy manually."; }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(box.value).then(function(){done(true);}, function(){ box.select(); done(false); });
+      } else { box.select(); try{ done(document.execCommand("copy")); }catch(err){ done(false); } }
+    }
+  });
+}
+if(typeof document !== "undefined" && document.getElementById("view-assess")) init();
+</script>
+</body>
+</html>
