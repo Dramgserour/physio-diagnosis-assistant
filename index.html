@@ -209,7 +209,7 @@ var PAIN_PATTERN_QUESTIONS = [
 var SYSTEMS_SCREENING = {
   "Haematologic": ["Easy bruising / unexplained bleeding","Unusual pallor / fatigue","Recurrent infections"],
   "Cardiovascular": ["Chest pain or pressure on exertion","Breathlessness on exertion or lying flat","Palpitations","Ankle swelling","Calf pain or swelling"],
-  "Pulmonary": ["Persistent cough","Coughing blood","Wheeze / breathlessness at rest","Pleuritic chest pain (worse breathing in)"],
+  "Pulmonary": ["Persistent cough","Chronic cough with sputum","Breathlessness on exertion / reduced exercise tolerance","Wheeze","Known COPD / emphysema / chronic bronchitis","Smoking, biomass or occupational dust/fume exposure","Recent exacerbation or hospital admission for breathing","Coughing blood","Wheeze / breathlessness at rest","Pleuritic chest pain (worse breathing in)"],
   "Gastrointestinal": ["Abdominal pain","Change in bowel habit","Blood in stool / black stools","Difficulty swallowing","Persistent nausea or vomiting"],
   "Hepatic & biliary": ["Jaundice / yellowing of the eyes","Right upper abdominal pain after fatty meals","Dark urine / pale stools","Known liver disease / heavy alcohol use"],
   "Urogenital": ["Blood in urine","Pain or burning passing urine","New urinary urgency, frequency, or incontinence","Flank pain"],
@@ -264,6 +264,12 @@ var FINDING_GROUPS = [
     ["bradykinesia","Slowness of movement / shuffling gait"],["rigidity","Rigidity / stiffness of limbs"],
     ["relapsingEpisodes","Episodes separated in time (e.g. optic neuritis, prior weakness)"],["stockingGlove","Stocking-glove numbness, both feet/hands"],
     ["progressiveWeakness","Progressively worsening weakness"],["coordinationLoss","Loss of coordination / ataxia"]]},
+  {group:"Cardiopulmonary / COPD", items:[
+    ["knownCOPD","Known COPD / emphysema / chronic bronchitis"],["chronicCoughSputum","Chronic cough with sputum"],
+    ["exertionalDyspnoea","Breathlessness on exertion / reduced exercise tolerance"],["wheeze","Wheeze"],
+    ["smokingExposure","Smoking / biomass / occupational exposure"],["spirometryObstruction","Spirometry: post-bronchodilator airflow obstruction"],
+    ["frequentExacerbations","Frequent exacerbations / courses of steroids or antibiotics for chest"],
+    ["recentExacerbation","Recent exacerbation / hospital admission for breathing"]]},
   {group:"Systemic / visceral", items:[
     ["exertionalPain","Pain brought on by exertion, easing with rest"],["chestPain","Chest pain or pressure"],
     ["breathlessness","Breathlessness"],["sweatingNausea","Sweating / nausea with the pain"],
@@ -284,6 +290,7 @@ var SPECIAL_TESTS_LIBRARY = [
   {region:"Hip", tests:["FADIR","FABER","Thomas test","Trendelenburg","Log roll","Scour test"]},
   {region:"Knee", tests:["Lachman","Anterior / posterior drawer","McMurray's","Thessaly test","Valgus / varus stress","Patellar apprehension"]},
   {region:"Ankle / Foot", tests:["Anterior drawer (ankle)","Talar tilt","Squeeze / external rotation tests (syndesmosis)","Thompson calf squeeze (Achilles rupture)","Windlass test (plantar fascia)","Ottawa ankle/foot rules for imaging decisions"]},
+  {region:"Chest / Cardiopulmonary — COPD assessment", tests:["Post-bronchodilator spirometry to confirm airflow obstruction (medical team; repeat borderline results)","Symptom burden and breathlessness scale; exercise capacity (sit-to-stand / walk test if trained)","Exacerbation history and written action plan","Inhaler technique (teach-back) and adherence","Smoking / biomass / occupational exposure; vaccination status via medical team","Cardiovascular screen: exertional chest pain, palpitations, ankle swelling","Daily physical activity level and barriers; pulmonary rehabilitation referral if symptomatic or exercise-limited"]},
   {region:"Neuro / Vestibular", tests:["Dix–Hallpike","Head impulse (HINTS — trained clinicians only)","Romberg","Coordination: finger–nose, heel–shin","Gait assessment","Cranial nerves screen"]}
 ];
 
@@ -301,6 +308,20 @@ var LBP_GUIDANCE = {
   ],
 };
 
+
+var COPD_GUIDANCE = {
+  title:"COPD — rehabilitation, activity & integrated care",
+  points:[
+    "Confirm the diagnosis properly: quality-assured post-bronchodilator spirometry interpreted with symptoms, exposure history and clinical context. Borderline results need repeat testing and medical interpretation — do not label or dismiss COPD from a single number, and do not use \u201cearly COPD\u201d as a casual clinical label.",
+    "Mild airflow obstruction does not necessarily mean a low symptom burden. People with relevant exposure and symptoms but no airflow obstruction (a pre-COPD pattern) still need risk-factor reduction, physical-activity advice and follow-up, because symptoms and exacerbation-like events can still occur.",
+    "Pulmonary rehabilitation is core treatment, not an add-on, for people who are symptomatic or exercise-limited, and for those prone to exacerbations: tailored assessment, prescribed exercise training, education and self-management, with a maintenance exercise plan afterwards so gains are not lost.",
+    "Physical-activity coaching is its own intervention alongside exercise training: agree daily-activity goals, reduce sedentary time, and review barriers (breathlessness fear, weather, access, comorbidity) at follow-up.",
+    "After an exacerbation, rebuild gradually: arrange rehabilitation referral promptly after a hospital-treated exacerbation, restart activity and exercise training in graded steps as symptoms settle, and re-check inhaler technique and the written action plan. Worsening breathlessness, increased sputum or reliever use, fever, chest pain or blue lips mean urgent medical review, not harder training.",
+    "Self-management and integrated care: smoking-cessation and exposure-reduction support, inhaler technique checked by teach-back, a written exacerbation action plan, vaccination review with the medical team, and coordinated follow-up across respiratory, cardiac and primary care.",
+    "Look beyond the lungs: cardiovascular disease commonly coexists with COPD and exacerbations are a higher-risk period for cardiac events. Screen for exertional chest pain/pressure, palpitations, ankle swelling and breathlessness out of proportion, and refer promptly — do not attribute every exertional symptom to COPD.",
+    "Medication awareness (not physiotherapist prescribing): for the lowest-symptom, low-exacerbation group, initial inhaler treatment is now a long-acting muscarinic antagonist (LAMA) first, with a short-acting bronchodilator only if a LAMA is unavailable or unaffordable. If a patient in that group is relying on a short-acting inhaler alone, flag it to the prescriber rather than adjusting medication yourself."
+  ]
+};
 
 /* ---------- Rule-based analysis engine (transparent, client-side) ---------- */
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -339,7 +360,8 @@ function buildContext(input){
   /* --- derive clinical flags from every input channel --- */
   if(ppHas("exertion") || rcHas("exertion") || sysCount("Cardiovascular")>0 && (systems["Cardiovascular"]||[]).join(" ").toLowerCase().indexOf("exertion")>=0) flags.exertionalPain = true;
   if(pos(/exertion|exertional|on walking|when walking|climbing stairs|on effort|with effort/) &&
-     pos(/ease|eases|eased|reliev|rest|stopping|settles/)) flags.exertionalPain = true;
+     pos(/ease|eases|eased|reliev|rest|stopping|settles/) &&
+     pos(/pain|ache|tightness|pressure|discomfort/)) flags.exertionalPain = true;
   if(pos(/painful arc/)) flags.painfulArc = true;
   if(pos(/empty can|jobe/)) flags.emptyCan = true;
   if(pos(/lag sign|lag test|external rotation lag/)) flags.lagSign = true;
@@ -404,6 +426,19 @@ function buildContext(input){
   if(sysCount("Hepatic & biliary")>0 || pos(/jaundice|yellowing of (the )?eyes|dark urine|pale stools/)) flags.jaundice = true;
   if(pos(/several joints|multiple joints|polyarthritis|swollen joints/)) flags.multiJointSwelling = true;
   if(pos(/morning stiffness (lasting )?(over|more than|>) ?(1 hour|an hour|60)/)) flags.prolongedMorningStiffness = true;
+  var pulmScreen = (systems["Pulmonary"]||[]).join(" ").toLowerCase();
+  if(pulmScreen.indexOf("known copd")>=0 || pos(/\bcopd\b|emphysema|chronic bronchitis|chronic obstructive/)) flags.knownCOPD = true;
+  if(pulmScreen.indexOf("chronic cough with sputum")>=0 || pos(/chronic cough|productive cough|cough with sputum|daily sputum|bringing up sputum/)) flags.chronicCoughSputum = true;
+  if(pulmScreen.indexOf("breathlessness on exertion")>=0 || pos(/breathless(ness)? on exertion|exertional (breathlessness|dyspnoea|dyspnea)|short of breath (on|when) (walking|exertion|climbing)|reduced exercise tolerance|exercise tolerance (reduced|limited)/)) flags.exertionalDyspnoea = true;
+  if(pulmScreen.indexOf("wheeze")>=0 || pos(/wheez/)) flags.wheeze = true;
+  if(pulmScreen.indexOf("exposure")>=0 || pos(/smok(er|ing)|pack[- ]years?|biomass|occupational (dust|fume)|dust exposure|fume exposure/)) flags.smokingExposure = true;
+  if(pos(/spirometry.{0,60}(obstruction|obstructive|fev1)|post[- ]bronchodilator.{0,40}(obstruction|ratio)|airflow obstruction/)) flags.spirometryObstruction = true;
+  if(pos(/frequent exacerbations|recurrent exacerbations|repeated (courses of )?(steroids|antibiotics) for (the )?chest|exacerbations? (twice|2|three|3) (times )?a year/)) flags.frequentExacerbations = true;
+  if(pulmScreen.indexOf("recent exacerbation")>=0 || pos(/recent exacerbation|exacerbation (last|this) (week|month)|admitted (to hospital )?with (an )?exacerbation|hospital admission for (breathing|copd|exacerbation)|discharged (after|following) (an )?exacerbation/)) flags.recentExacerbation = true;
+  if(pos(/worsening breathlessness|more breathless than usual|increased (sputum|reliever|inhaler use)|using (the )?reliever more|breathlessness (is )?getting worse/)) flags.worseningBreathlessness = true;
+  if(pos(/sudden(ly)? (breathless|shortness of breath|dyspnoea|dyspnea|onset of breathlessness)|acute (severe )?breathlessness|unable to speak in full sentences|can(not|'t) speak in (full )?sentences/)) flags.suddenBreathlessness = true;
+  if(pos(/\blama\b|tiotropium|umeclidinium|glycopyrronium|aclidinium/)) flags.lamaMention = true;
+  if(pos(/salbutamol|albuterol|short[- ]acting (bronchodilator|inhaler|reliever)|reliever inhaler/)) flags.shortActingReliever = true;
   if(rfHas("trauma") || pos(/fracture|fall from|road traffic|significant trauma|deformity/)) flags.trauma = true;
   if(rfHas("cancer") || pos(/history of cancer|previous cancer|known malignancy|metasta/)) flags.cancerHistory = true;
   if(rfHas("night pain") || ppHas("wakes the patient at night")) flags.unrelentingNightPain = true;
@@ -458,7 +493,8 @@ var CONDITIONS = [
   [function(H){return H.sysCount("Cardiovascular")>0;},12,"Positive cardiovascular system screen"]],
  against:[
   [function(H){return H.f("palpationReproduces")&&!H.f("exertionalPain");},18,"Pain reproduced by palpation and no exertional pattern — more mechanical"],
-  [function(H){return H.f("painfulArc")&&!H.f("exertionalPain")&&!H.f("chestPain");},14,"Painful arc present with no exertional or chest symptoms"]],
+  [function(H){return H.f("painfulArc")&&!H.f("exertionalPain")&&!H.f("chestPain");},14,"Painful arc present with no exertional or chest symptoms"],
+  [function(H){return H.f("knownCOPD")&&!H.f("chestPain")&&!H.f("exertionalPain");},20,"Chronic COPD pattern without chest pain or exertional pain — cardiovascular comorbidity still screened, but cardiac ischaemia is not the leading pattern"]],
  tests:["Do not use physio special tests to exclude this — urgent medical assessment, ECG and troponin per local pathway","Ask directly: exertional pattern, radiation to jaw/arm, sweating, breathlessness, palpitations","Record vitals (BP, HR, SpO2) if trained and equipment is available, without delaying referral"],
  management:"Emergency medical referral first. No physiotherapy treatment or exercise testing until cardiac cause is excluded by medical assessment."},
 
@@ -760,6 +796,26 @@ var CONDITIONS = [
  tests:["Dix–Hallpike (and supine roll) if no central features; HINTS only if trained","Ask directly about diplopia, dysarthria, weakness, numbness with every vertigo presentation"],
  management:"Canalith repositioning (e.g. Epley) where appropriate and safe, vestibular habituation, falls advice — only after central causes are screened out."},
 
+{id:"copd", name:"COPD — chronic airflow obstruction with breathlessness / chronic bronchitis pattern", cat:"Internal medicine — cardiopulmonary",
+ region:/chest|cardiopulmonary|general|thoracic|multi/, base:5,
+ rules:[
+  [function(H){return H.f("knownCOPD");},34,"Known COPD / emphysema / chronic bronchitis"],
+  [function(H){return H.f("spirometryObstruction");},30,"Post-bronchodilator airflow obstruction on spirometry"],
+  [function(H){return H.f("chronicCoughSputum");},20,"Chronic cough with sputum"],
+  [function(H){return H.f("exertionalDyspnoea");},20,"Breathlessness on exertion / reduced exercise tolerance"],
+  [function(H){return H.f("frequentExacerbations");},16,"Frequent exacerbations"],
+  [function(H){return H.f("recentExacerbation");},14,"Recent exacerbation / hospital admission for breathing"],
+  [function(H){return H.f("smokingExposure");},14,"Smoking, biomass or occupational dust/fume exposure"],
+  [function(H){return H.f("wheeze");},12,"Wheeze"],
+  [function(H){return H.f("breathlessness")&&!H.f("exertionalDyspnoea");},10,"Breathlessness reported"],
+  [function(H){return H.age!=null&&H.age>=40&&(H.f("chronicCoughSputum")||H.f("exertionalDyspnoea")||H.f("knownCOPD"));},5,"Age 40 or over with a compatible respiratory pattern"]],
+ against:[
+  [function(H){return H.f("suddenBreathlessness")||H.f("severeBreathlessness");},22,"Sudden or severe breathlessness — acute cause (cardiac, embolism, pneumothorax, severe exacerbation) must be excluded as an emergency first"],
+  [function(H){return H.f("chestPain")&&H.f("exertionalPain");},20,"Exertional chest/shoulder/arm pain easing with rest — cardiac ischaemia until proven otherwise; do not attribute it to COPD"],
+  [function(H){return H.f("fever")&&H.f("worseningBreathlessness");},12,"Fever with worsening breathlessness — infection / exacerbation needs urgent medical review"]],
+ tests:["Confirm with quality-assured post-bronchodilator spirometry via the medical team — borderline results need repeat testing and clinical interpretation, not a label from one number","Assess symptom burden and exercise capacity (breathlessness scale, sit-to-stand or walk test if trained), exacerbation history, inhaler technique and adherence, smoking/exposure status","Screen cardiovascular comorbidity directly: exertional chest pain/pressure, palpitations, ankle swelling, breathlessness out of proportion — and check vaccination and action-plan status with the medical team"],
+ management:"Pulmonary rehabilitation referral if symptomatic or exercise-limited (tailored assessment, exercise training, education and self-management, then maintenance exercise), plus daily physical-activity coaching. After an exacerbation, rebuild activity gradually and arrange rehabilitation promptly after hospital treatment. Support smoking cessation/exposure reduction and a written action plan through integrated care. Medication is prescriber-led: in the lowest-symptom, low-exacerbation group initial treatment is a LAMA first (short-acting bronchodilator only if a LAMA is unavailable/unaffordable) — flag short-acting-only reliance to the prescriber."},
+
 {id:"viscerogenic", name:"Viscerogenic / systemic referral pattern (GI, hepatic-biliary, urogenital, pulmonary)", cat:"Internal medicine — viscerogenic", visc:true,
  region:/abdomen|lumbar|shoulder|chest|general|thoracic|multi|hip/, base:4,
  rules:[
@@ -810,7 +866,7 @@ function analyzeCase(input){
     emergencies.push({id:"cardiac", reason:"Chest pain with breathlessness/sweating is a cardiac emergency pattern."});
   else if(F.chestPain && !F.palpationReproduces)
     emergencies.push({id:"cardiac", reason:"Chest pain/pressure not clearly reproduced by palpation or movement must be medically assessed as an emergency."});
-  if(F.blueLips || F.severeBreathlessness || (F.breathlessness && F.chestPain))
+  if(F.blueLips || F.severeBreathlessness || F.suddenBreathlessness || (F.breathlessness && F.chestPain))
     emergencies.push({id:"cardiac", reason:"Severe/sudden breathlessness or blue lips (cyanosis) needs emergency medical assessment."});
   if((H.sudden && (F.suddenFocalWeakness || F.speechDisturbance || F.facialDroop)) || F.thunderclap ||
      H.redFlags.indexOf("Sudden weakness or facial droop")>=0 || H.redFlags.indexOf("Speech disturbance")>=0)
@@ -890,6 +946,7 @@ function analyzeCase(input){
     if(F.cancerHistory && (F.weightLoss || F.unrelentingNightPain)) urgentReasons.push("Cancer history with weight loss / unrelenting night pain — urgent medical review.");
     if(F.trauma && F.unableToWeightBear) urgentReasons.push("Significant trauma, unable to weight-bear — urgent imaging assessment.");
     if(F.fever && F.kneeSwelling) urgentReasons.push("Hot swollen joint with fever — exclude septic arthritis urgently.");
+    if(F.worseningBreathlessness && (F.knownCOPD || F.recentExacerbation || F.fever || F.wheeze)) urgentReasons.push("Worsening breathlessness in a COPD pattern — possible exacerbation/infection, same-day medical review before training.");
     if(top.length && top[0].visc && top[0].pts>=44) urgentReasons.push("Viscerogenic pattern leads the differentials — medical assessment before physio treatment.");
     if(urgentReasons.length) urgency = "Urgent";
   } else urgency = "Emergency";
@@ -957,18 +1014,20 @@ function analyzeCase(input){
     referralThresholds = ["New red flag, progressive neurology, or systemic features → urgent/emergency referral per pattern.",
       "No meaningful improvement after a fair trial of phase-based rehab → medical review / imaging discussion.",
       "Diagnostic uncertainty that changes management → refer rather than guess."];
-    safetyNetting = "Advise the patient to seek urgent care for: new weakness or numbness (especially saddle area), bladder/bowel change, fever, unexplained weight loss, chest pain, breathlessness, or pain that becomes constant and unrelenting at night.";
+    safetyNetting = "Advise the patient to seek urgent care for: new weakness or numbness (especially saddle area), bladder/bowel change, fever, unexplained weight loss, chest pain, suddenly worse breathlessness, blue lips, increased reliever use or sputum change, or pain that becomes constant and unrelenting at night.";
   }
 
   var showCTS = H.regionIs(/wrist|hand|peripheral/) || F.carpalTunnelMention || (top.length && top.some(function(d){return d.id==="cts";}));
   var showLBP = H.regionIs(/lumbar/) || F.backPain || top.some(function(d){return d.id==="nslbp"||d.id==="lumbarRadiculopathy";});
+  var showCOPD = F.knownCOPD || F.chronicCoughSputum || F.exertionalDyspnoea || F.recentExacerbation ||
+    F.frequentExacerbations || F.spirometryObstruction || top.some(function(d){return d.id==="copd";});
 
   return {
     urgency:urgency, isEmergency:isEmergency, emergencyReasons:emergencies.map(function(e){return e.reason;}),
     urgentReasons:urgentReasons, summary:summary, redFlagAssessment:redFlagAssessment,
     viscerogenicAssessment:viscerogenicAssessment, differentials:top,
     nextSteps:nextSteps, referralGuidance:referralGuidance, referralThresholds:referralThresholds,
-    safetyNetting:safetyNetting, showCTS:showCTS, showLBP:showLBP,
+    safetyNetting:safetyNetting, showCTS:showCTS, showLBP:showLBP, showCOPD:showCOPD,
     screeningCount:H.screeningCount, redFlagCount:H.redFlags.length
   };
 }
@@ -996,13 +1055,15 @@ function privacyNotice(){
     '<ul><li>Structured <b>rule-based</b> decision support — not live AI, not a literature search, not a definitive diagnosis.</li>' +
     '<li>It does not replace clinical judgement or urgent medical assessment. Emergency patterns override everything else.</li></ul></div>';
 }
-function guidanceCardsHTML(showCTS, showLBP){
+function guidanceCardsHTML(showCTS, showLBP, showCOPD){
   var h = "";
   if(showCTS) h += '<div class="callout teal"><h3>📘 '+esc(CTS_GUIDANCE.title)+'</h3>' +
     '<p><strong>Test battery:</strong> '+esc(CTS_GUIDANCE.battery)+'</p>' +
     '<p><strong>First-line care:</strong> '+esc(CTS_GUIDANCE.firstLine)+'</p></div>';
   if(showLBP) h += '<div class="callout teal"><h3>📘 '+esc(LBP_GUIDANCE.title)+'</h3><ul>' +
     LBP_GUIDANCE.points.map(function(p){return "<li>"+esc(p)+"</li>";}).join("") + '</ul></div>';
+  if(showCOPD) h += '<div class="callout teal"><h3>🫁 '+esc(COPD_GUIDANCE.title)+'</h3><ul>' +
+    COPD_GUIDANCE.points.map(function(p){return "<li>"+esc(p)+"</li>";}).join("") + '</ul></div>';
   return h;
 }
 function clinicalGuidanceHTML(domain, region){
@@ -1021,6 +1082,12 @@ function clinicalGuidanceHTML(domain, region){
       '<p>Sudden weakness of face/arm/leg, speech disturbance, acute visual loss or double vision, severe sudden headache, reduced consciousness, or rapidly progressive neurology: urgent/emergency medical referral and the time-critical stroke pathway — not routine physio assessment or watchful waiting. Keep mimics (migraine, seizure, functional symptoms, metabolic causes) in the differential only alongside, never instead of, that referral.</p>' + '</div>';
     h += '<div class="callout"><h3><span class="pill tag">NEUROREHAB</span> Function, independence, participation</h3>' +
       '<p>Once medical screening/referral is settled, management hints target function in the person\'s own environment, planned around coordination/balance, flexibility, stamina, strength and speed, sensation, tone, cognition/communication, fatigue and psychosocial burden — with feedback and motor-learning strategies matched to cognitive ability and preference.</p>' + '</div>';
+  }
+  if(domain==="Internal Medicine" || domain==="Mixed" || /chest|cardiopulmonary/i.test(region||"")){
+    h += '<div class="callout"><h3><span class="pill tag">CARDIOPULMONARY</span> Breathlessness — lungs, heart, or both?</h3>' +
+      '<p>For chronic breathlessness, cough and sputum, think COPD pattern <em>and</em> cardiovascular comorbidity together: confirm airflow obstruction with quality spirometry through the medical team, assess symptom burden, exercise capacity and exacerbation history, and screen directly for exertional chest pain, palpitations and ankle swelling. Rehabilitation, daily physical activity, self-management and coordinated integrated care are core treatment alongside inhalers — not optional extras.</p></div>';
+    h += '<div class="callout red"><h3>🚨 Severe or sudden breathlessness = emergency</h3>' +
+      '<p>Breathlessness at rest, sudden worsening, blue lips, chest pain, or inability to speak in full sentences: stop, do not exercise-test or train through it, and follow your emergency pathway now.</p></div>';
   }
   return h;
 }
@@ -1128,7 +1195,7 @@ function stepHTML(){
   }
   if(s.step===4){
     h += clinicalGuidanceHTML(s.domain, s.region);
-    h += guidanceCardsHTML(/wrist|hand|peripheral/i.test(s.region), /lumbar/i.test(s.region));
+    h += guidanceCardsHTML(/wrist|hand|peripheral/i.test(s.region), /lumbar/i.test(s.region), /chest|cardiopulmonary|general/i.test(s.region) || s.domain==="Internal Medicine");
     h += '<div class="panel"><h3>Examination findings present — tap all that apply</h3>' +
       '<p class="small dim">Structured findings feed the rule-based scoring directly. Free-text boxes below are also read for key patterns (including negatives such as “lag sign negative”).</p>' +
       FINDING_GROUPS.map(function(g){
@@ -1198,6 +1265,11 @@ function summaryText(s, r){
   lines.push("Referral: " + r.referralGuidance);
   lines.push("Referral thresholds: " + r.referralThresholds.join(" "));
   lines.push("Safety-netting: " + r.safetyNetting);
+  if(r.showCOPD){
+    lines.push("");
+    lines.push(COPD_GUIDANCE.title + ":");
+    COPD_GUIDANCE.points.forEach(function(p){ lines.push("- " + p); });
+  }
   lines.push("");
   lines.push("Decision support only — confirm with clinical examination; follow local emergency/referral pathways.");
   return lines.join("\n");
@@ -1230,7 +1302,7 @@ function renderResults(){
     '<div class="callout red"><h3>Red-flag assessment</h3><p>'+esc(r.redFlagAssessment)+"</p></div>" +
     '<div class="callout amber"><h3>Viscerogenic pattern check</h3><p>'+esc(r.viscerogenicAssessment)+"</p></div>" +
     clinicalGuidanceHTML(s.domain, s.region) +
-    guidanceCardsHTML(r.showCTS, r.showLBP) +
+    guidanceCardsHTML(r.showCTS, r.showLBP, r.showCOPD) +
     "<h2 style='margin:18px 0 12px'>Ranked differentials</h2>";
 
   if(!r.differentials.length)
@@ -1281,7 +1353,7 @@ function renderLibrary(){
       return '<div><h3>'+esc(d)+'</h3><ul style="margin:6px 0 0;padding-left:18px;font-size:14px">' +
         RED_FLAGS_BY_DOMAIN[d].map(function(f){return "<li>"+esc(f)+"</li>";}).join("") + "</ul></div>";
     }).join("") + "</div>" +
-    '<p style="margin-top:12px">Any cauda equina signs, suspected fracture with neuro compromise, stroke symptoms, exertional chest/shoulder/arm pain easing with rest, or chest pain with breathlessness: stop, do not manipulate, and follow your emergency pathway.</p></div>' +
+    '<p style="margin-top:12px">Any cauda equina signs, suspected fracture with neuro compromise, stroke symptoms, exertional chest/shoulder/arm pain easing with rest, chest pain with breathlessness, severe or sudden breathlessness, or blue lips: stop, do not manipulate or exercise-test, and follow your emergency pathway.</p></div>' +
 
     "<h2 style='margin:22px 0 6px'>Special tests — quick library by region</h2>" +
     '<p class="dim">Use these as clusters chosen for the presentation, not as isolated pass/fail tests: each result shifts probability (sensitivity, specificity, likelihood ratios), and no single test is diagnostic on its own. Some familiar tests add little — weak tests should not override the history and basic examination.</p>' +
